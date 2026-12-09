@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKLAD - Система управления складом</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    
+    /* Шапка */
+    .header {
+      background: white;
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      color: #1e293b;
+    }
+    
+    .settings-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    
+    .settings-btn:hover { background: #e2e8f0; }
+    
+    /* Основная раскладка */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 65px);
+    }
+    
+    /* Сайдбар с блоками */
+    .sidebar {
+      width: 280px;
+      background: white;
+      border-right: 1px solid #e2e8f0;
+      padding: 24px 16px;
+    }
+    
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 12px;
+      margin-bottom: 12px;
+    }
+    
+    .block-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 4px;
+    }
+    
+    .block-item:hover { background: #f8fafc; }
+    .block-item.active { background: #fff1f0; }
+    
+    .block-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1e293b;
+    }
+    
+    .block-item.active .block-name { color: #dc2626; }
+    
+    .block-count {
+      background: #f1f5f9;
+      color: #64748b;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    
+    .block-item.active .block-count {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    
+    /* Контент */
+    .content {
+      flex: 1;
+      padding: 32px;
+      overflow-y: auto;
+    }
+    
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    
+    .page-subtitle {
+      color: #64748b;
+      margin-bottom: 32px;
+      font-size: 15px;
+    }
+    
+    /* Карточки операций */
+    .operations-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .operations-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    
+    .operations-count {
+      background: #f1f5f9;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #64748b;
+    }
+    
+    .operations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    
+    .operation-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .operation-card:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .operation-icon {
+      width: 44px;
+      height: 44px;
+      background: #fff1f0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+    
+    .operation-card h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: #1e293b;
+    }
+    
+    .operation-card p {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      color: #94a3b8;
+    }
+    
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    
+    /* Форма операции */
+    .form-container {
+      background: white;
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 800px;
+    }
+    
+    .form-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .form-title {
+      font-size: 22px;
+      font-weight: 700;
+    }
+    
+    .back-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    .back-btn:hover { background: #e2e8f0; }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #475569;
+      font-size: 14px;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    
+    .submit-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    
+    .submit-btn:hover { background: #2563eb; }
+    
+    /* Настройки */
+    .settings-container {
+      max-width: 900px;
+    }
+    
+    .settings-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0;
+    }
+    
+    .settings-tab {
+      background: none;
+      border: none;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.2s;
+    }
+    
+    .settings-tab:hover { color: #1e293b; }
+    .settings-tab.active {
+      color: #3b82f6;
+      border-bottom-color: #3b82f6;
+    }
+    
+    .settings-panel { display: none; }
+    .settings-panel.active { display: block; }
+    
+    .settings-section {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    
+    .settings-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    .settings-section-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .add-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    
+    .add-btn:hover { background: #2563eb; }
+    
+    .settings-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .settings-item:hover { background: #f1f5f9; }
+    
+    .settings-item-info {
+      flex: 1;
+    }
+    
+    .settings-item-name {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    
+    .settings-item-meta {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    
+    .settings-item-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .icon-btn {
+      background: white;
+      border: 1px solid #e2e8f0;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .icon-btn:hover { background: #f1f5f9; }
+    .icon-btn.danger:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+    
+    /* Модальное окно */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .modal-overlay.show { display: flex; }
+    
+    .modal {
+      background: white;
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    .modal-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+    }
+    
+    .cancel-btn {
+      background: #f1f5f9;
+      color: #475569;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    
+    .cancel-btn:hover { background: #e2e8f0; }
+    
+    /* Уведомление */
+    .notification {
+      position: fixed;
+      top: 80px;
+      right: 32px;
+      background: #10b981;
+      color: white;
+      padding: 14px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: none;
+      z-index: 1001;
+      animation: slideIn 0.3s;
+    }
+    
+    .notification.show { display: block; }
+    
+    @keyframes slideIn {
+      from { transform: translateX(400px); }
+      to { transform: translateX(0); }
+    }
+    
+    .field-type-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #4338ca;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="logo" onclick="app.goHome()">SKLAD</div>
+    <button class="settings-btn" onclick="app.showSettings()">⚙️ Настройки</button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="content" id="content"></main>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <div class="notification" id="notification"></div>
+
+  <script>
+    // Данные по умолчанию
+    const DEFAULT_DATA = {
+      blocks: [
+        {
+          id: 'main',
+          name: 'Основной склад',
+          operations: [
+            {
+              id: 'receiving',
+              name: 'Прием на склад',
+              description: 'Приёмка товаров по накладной',
+              icon: '📥',
+              fields: [
+                { name: 'Номер накладной', type: 'text', required: true },
+                { name: 'Поставщик', type: 'text', required: true },
+                { name: 'Дата поступления', type: 'date', required: true },
+                { name: 'Ответственный', type: 'text', required: true }
+              ]
+            },
+            {
+              id: 'movement',
+              name: 'Перемещение на склад',
+              description: 'Перемещение между зонами склада',
+              icon: '📦',
+              fields: [
+                { name: 'Откуда', type: 'select', options: ['Зона приёмки', 'Зона A', 'Зона B'], required: true },
+                { name: 'Куда', type: 'select', options: ['Зона A', 'Зона B', 'Зона отгрузки'], required: true },
+                { name: 'Артикул', type: 'text', required: true },
+                { name: 'Количество', type: 'number', required: true }
+              ]
+            },
+            {
+              id: 'shipping',
+              name: 'Выдача на доставку',
+              description: 'Передача заказов в доставку',
+              icon: '🚚',
+              fields: [
+                { name: 'Номер заказа', type: 'text', required: true },
+                { name: 'Получатель', type: 'text', required: true },
+                { name: 'Адрес', type: 'text', required: true },
+                { name: 'Транспортная компания', type: 'select', options: ['СДЭК', 'Почта России', 'Деловые Линии', 'Самовывоз'], required: true }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'software',
+          name: 'Склад ПО',
+          operations: [
+            {
+              id: 'software-receive',
+              name: 'Приём лицензий',
+              description: 'Регистрация новых лицензий',
+              icon: '💿',
+              fields: [
+                { name: 'Название ПО', type: 'text', required: true },
+                { name: 'Лицензионный ключ', type: 'text', required: true },
+                { name: 'Количество лицензий', type: 'number', required: true }
+              ]
+            },
+            {
+              id: 'software-issue',
+              name: 'Выдача лицензии',
+              description: 'Передача лицензии сотруднику',
+              icon: '🔑',
+              fields: [
+                { name: 'Лицензия', type: 'text', required: true },
+                { name: 'Сотрудник', type: 'text', required: true },
+                { name: 'Отдел', type: 'text', required: true }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'goods',
+          name: 'Склад товаров',
+          operations: []
+        },
+        {
+          id: 'storage',
+          name: 'Склад хранения',
+          operations: []
+        }
+      ]
+    };
+
+    class App {
+      constructor() {
+        this.data = this.loadData();
+        this.currentBlock = this.data.blocks[0]?.id || null;
+        this.currentView = 'blocks';
+        this.settingsTab = 'blocks';
+        this.editingBlock = null;
+        this.editingOperation = null;
+        this.render();
+      }
+
+      loadData() {
+        const saved = localStorage.getItem('sklad2_data');
+        if (saved) {
+          try { return JSON.parse(saved); } catch(e) {}
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+
+      saveData() {
+        localStorage.setItem('sklad2_data', JSON.stringify(this.data));
+      }
+
+      generateId() {
+        return 'id_' + Math.random().toString(36).substr(2, 9);
+      }
+
+      getBlock(id) {
+        return this.data.blocks.find(b => b.id === id);
+      }
+
+      getOperation(blockId, opId) {
+        const block = this.getBlock(blockId);
+        return block?.operations.find(o => o.id === opId);
+      }
+
+      goHome() {
+        this.currentView = 'blocks';
+        this.render();
+      }
+
+      selectBlock(blockId) {
+        this.currentBlock = blockId;
+        this.currentView = 'operations';
+        this.render();
+      }
+
+      showOperation(blockId, opId) {
+        this.currentView = 'form';
+        this.currentBlock = blockId;
+        this.currentOperation = opId;
+        this.render();
+      }
+
+      showSettings() {
+        this.currentView = 'settings';
+        this.settingsTab = 'blocks';
+        this.editingBlock = null;
+        this.editingOperation = null;
+        this.render();
+      }
+
+      switchSettingsTab(tab) {
+        this.settingsTab = tab;
+        this.editingBlock = null;
+        this.editingOperation = null;
+        this.render();
+      }
+
+      render() {
+        this.renderSidebar();
+        this.renderContent();
+      }
+
+      renderSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        
+        if (this.currentView === 'settings') {
+          sidebar.innerHTML = `
+            <div class="sidebar-title">Навигация</div>
+            <div class="block-item ${this.currentView === 'blocks' ? 'active' : ''}" onclick="app.goHome()">
+              <span class="block-name">← Вернуться</span>
+            </div>
+          `;
+          return;
+        }
+
+        let html = '<div class="sidebar-title">Блоки склада</div>';
+        
+        this.data.blocks.forEach(block => {
+          const count = block.operations.length;
+          const active = block.id === this.currentBlock ? 'active' : '';
+          html += `
+            <div class="block-item ${active}" onclick="app.selectBlock('${block.id}')">
+              <span class="block-name">${block.name}</span>
+              <span class="block-count">${count}</span>
+            </div>
+          `;
+        });
+        
+        sidebar.innerHTML = html;
+      }
+
+      renderContent() {
+        const content = document.getElementById('content');
+        
+        if (this.currentView === 'blocks') {
+          content.innerHTML = `
+            <h1 class="page-title">Добро пожаловать</h1>
+            <p class="page-subtitle">Выберите блок склада слева для начала работы</p>
+            <div class="empty-state">
+              <div class="empty-state-icon">📦</div>
+              <p>Выберите блок склада в меню слева</p>
+            </div>
+          `;
+        } else if (this.currentView === 'operations') {
+          this.renderOperations(content);
+        } else if (this.currentView === 'form') {
+          this.renderForm(content);
+        } else if (this.currentView === 'settings') {
+          this.renderSettings(content);
+        }
+      }
+
+      renderOperations(content) {
+        const block = this.getBlock(this.currentBlock);
+        if (!block) return;
+
+        let opsHtml = '';
+        if (block.operations.length === 0) {
+          opsHtml = `
+            <div class="empty-state">
+              <div class="empty-state-icon">📭</div>
+              <p>В этом блоке пока нет операций</p>
+              <p style="font-size: 13px; margin-top: 8px;">Добавьте операции через Настройки</p>
+            </div>
+          `;
+        } else {
+          opsHtml = '<div class="operations-grid">';
+          block.operations.forEach(op => {
+            opsHtml += `
+              <div class="operation-card" onclick="app.showOperation('${block.id}', '${op.id}')">
+                <div class="operation-icon">${op.icon || '📋'}</div>
+                <h3>${op.name}</h3>
+                <p>${op.description || ''}</p>
+              </div>
+            `;
+          });
+          opsHtml += '</div>';
+        }
+
+        content.innerHTML = `
+          <h1 class="page-title">${block.name}</h1>
+          <p class="page-subtitle">Доступные операции блока</p>
+          <div class="settings-section">
+            <div class="operations-header">
+              <div class="operations-title">${block.name}</div>
+              <div class="operations-count">${block.operations.length} операций</div>
+            </div>
+            ${opsHtml}
+          </div>
+        `;
+      }
+
+      renderForm(content) {
+        const block = this.getBlock(this.currentBlock);
+        const op = this.getOperation(this.currentBlock, this.currentOperation);
+        if (!block || !op) return;
+
+        let fieldsHtml = '';
+        op.fields.forEach((field, idx) => {
+          const required = field.required ? 'required' : '';
+          let inputHtml = '';
+          
+          if (field.type === 'textarea') {
+            inputHtml = `<textarea rows="3" ${required}></textarea>`;
+          } else if (field.type === 'select') {
+            inputHtml = `<select ${required}>
+              <option value="">Выберите...</option>
+              ${(field.options || []).map(o => `<option>${o}</option>`).join('')}
+            </select>`;
+          } else if (field.type === 'number') {
+            inputHtml = `<input type="number" ${required}>`;
+          } else if (field.type === 'date') {
+            inputHtml = `<input type="date" ${required} value="${new Date().toISOString().split('T')[0]}">`;
+          } else {
+            inputHtml = `<input type="text" ${required}>`;
+          }
+
+          fieldsHtml += `
+            <div class="form-group">
+              <label>${field.name}${field.required ? ' *' : ''}</label>
+              ${inputHtml}
+            </div>
+          `;
+        });
+
+        content.innerHTML = `
+          <div class="form-container">
+            <div class="form-header">
+              <h2 class="form-title">${op.icon || '📋'} ${op.name}</h2>
+              <button class="back-btn" onclick="app.selectBlock('${block.id}')">← Назад</button>
+            </div>
+            <form onsubmit="app.submitForm(event)">
+              ${fieldsHtml}
+              <button type="submit" class="submit-btn">Сохранить</button>
+            </form>
+          </div>
+        `;
+      }
+
+      submitForm(e) {
+        e.preventDefault();
+        this.notify('✅ Операция сохранена');
+        setTimeout(() => this.selectBlock(this.currentBlock), 1000);
+      }
+
+      renderSettings(content) {
+        let panelHtml = '';
+        
+        if (this.settingsTab === 'blocks') {
+          panelHtml = this.renderBlocksSettings();
+        } else if (this.settingsTab === 'operations') {
+          panelHtml = this.renderOperationsSettings();
+        } else if (this.settingsTab === 'fields') {
+          panelHtml = this.renderFieldsSettings();
+        }
+
+        content.innerHTML = `
+          <div class="settings-container">
+            <h1 class="page-title">Настройки</h1>
+            <p class="page-subtitle">Управление структурой склада</p>
+            
+            <div class="settings-tabs">
+              <button class="settings-tab ${this.settingsTab === 'blocks' ? 'active' : ''}" onclick="app.switchSettingsTab('blocks')">Блоки</button>
+              <button class="settings-tab ${this.settingsTab === 'operations' ? 'active' : ''}" onclick="app.switchSettingsTab('operations')">Операции</button>
+              <button class="settings-tab ${this.settingsTab === 'fields' ? 'active' : ''}" onclick="app.switchSettingsTab('fields')">Формы</button>
+            </div>
+            
+            ${panelHtml}
+          </div>
+        `;
+      }
+
+      renderBlocksSettings() {
+        let itemsHtml = '';
+        this.data.blocks.forEach(block => {
+          itemsHtml += `
+            <div class="settings-item" onclick="app.editBlock('${block.id}')">
+              <div class="settings-item-info">
+                <div class="settings-item-name">${block.name}</div>
+                <div class="settings-item-meta">${block.operations.length} операций</div>
+              </div>
+              <div class="settings-item-actions" onclick="event.stopPropagation()">
+                <button class="icon-btn" onclick="app.editBlock('${block.id}')">✏️</button>
+                <button class="icon-btn danger" onclick="app.deleteBlock('${block.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        });
+
+        return `
+          <div class="settings-section">
+            <div class="settings-section-header">
+              <div class="settings-section-title">Блоки склада</div>
+              <button class="add-btn" onclick="app.addBlock()">+ Добавить блок</button>
+            </div>
+            ${itemsHtml}
+          </div>
+        `;
+      }
+
+      renderOperationsSettings() {
+        if (!this.editingBlock) {
+          let blocksHtml = '';
+          this.data.blocks.forEach(block => {
+            blocksHtml += `
+              <div class="settings-item" onclick="app.editingBlock='${block.id}'; app.render()">
+                <div class="settings-item-info">
+                  <div class="settings-item-name">${block.name}</div>
+                  <div class="settings-item-meta">${block.operations.length} операций</div>
+                </div>
+              </div>
+            `;
+          });
+          return `
+            <div class="settings-section">
+              <div class="settings-section-title">Выберите блок для управления операциями</div>
+              <div style="margin-top: 16px;">${blocksHtml}</div>
+            </div>
+          `;
+        }
+
+        const block = this.getBlock(this.editingBlock);
+        let opsHtml = '';
+        block.operations.forEach(op => {
+          opsHtml += `
+            <div class="settings-item" onclick="app.editingOperation='${op.id}'; app.render()">
+              <div class="settings-item-info">
+                <div class="settings-item-name">${op.icon || '📋'} ${op.name}</div>
+                <div class="settings-item-meta">${op.fields.length} полей</div>
+              </div>
+              <div class="settings-item-actions" onclick="event.stopPropagation()">
+                <button class="icon-btn" onclick="app.editingOperation='${op.id}'; app.render()">✏️</button>
+                <button class="icon-btn danger" onclick="app.deleteOperation('${block.id}', '${op.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        });
+
+        return `
+          <div class="settings-section">
+            <div class="settings-section-header">
+              <div class="settings-section-title">Операции: ${block.name}</div>
+              <button class="add-btn" onclick="app.addOperation('${block.id}')">+ Добавить операцию</button>
+            </div>
+            ${opsHtml || '<p style="color: #94a3b8; text-align: center; padding: 24px;">Нет операций</p>'}
+            <button class="back-btn" style="margin-top: 16px;" onclick="app.editingBlock=null; app.render()">← К списку блоков</button>
+          </div>
+        `;
+      }
+
+      renderFieldsSettings() {
+        if (!this.editingBlock || !this.editingOperation) {
+          if (!this.editingBlock) {
+            let blocksHtml = '';
+            this.data.blocks.forEach(block => {
+              blocksHtml += `
+                <div class="settings-item" onclick="app.editingBlock='${block.id}'; app.render()">
+                  <div class="settings-item-info">
+                    <div class="settings-item-name">${block.name}</div>
+                    <div class="settings-item-meta">${block.operations.length} операций</div>
+                  </div>
+                </div>
+              `;
+            });
+            return `
+              <div class="settings-section">
+                <div class="settings-section-title">Выберите блок</div>
+                <div style="margin-top: 16px;">${blocksHtml}</div>
+              </div>
+            `;
+          }
+
+          const block = this.getBlock(this.editingBlock);
+          let opsHtml = '';
+          block.operations.forEach(op => {
+            opsHtml += `
+              <div class="settings-item" onclick="app.editingOperation='${op.id}'; app.render()">
+                <div class="settings-item-info">
+                  <div class="settings-item-name">${op.icon || '📋'} ${op.name}</div>
+                  <div class="settings-item-meta">${op.fields.length} полей</div>
+                </div>
+              </div>
+            `;
+          });
+
+          return `
+            <div class="settings-section">
+              <div class="settings-section-title">Выберите операцию: ${block.name}</div>
+              <div style="margin-top: 16px;">${opsHtml || '<p style="color: #94a3b8; text-align: center; padding: 24px;">Нет операций</p>'}</div>
+              <button class="back-btn" style="margin-top: 16px;" onclick="app.editingBlock=null; app.render()">← К списку блоков</button>
+            </div>
+          `;
+        }
+
+        const op = this.getOperation(this.editingBlock, this.editingOperation);
+        let fieldsHtml = '';
+        op.fields.forEach((field, idx) => {
+          fieldsHtml += `
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-name">${field.name} <span class="field-type-badge">${field.type}</span></div>
+                <div class="settings-item-meta">${field.required ? 'Обязательное' : 'Необязательное'}</div>
+              </div>
+              <div class="settings-item-actions">
+                <button class="icon-btn danger" onclick="app.deleteField('${this.editingBlock}', '${this.editingOperation}', ${idx})">🗑️</button>
+              </div>
+            </div>
+          `;
+        });
+
+        return `
+          <div class="settings-section">
+            <div class="settings-section-header">
+              <div class="settings-section-title">Поля формы: ${op.name}</div>
+              <button class="add-btn" onclick="app.addField('${this.editingBlock}', '${this.editingOperation}')">+ Добавить поле</button>
+            </div>
+            ${fieldsHtml || '<p style="color: #94a3b8; text-align: center; padding: 24px;">Нет полей</p>'}
+            <button class="back-btn" style="margin-top: 16px;" onclick="app.editingOperation=null; app.render()">← К списку операций</button>
+          </div>
+        `;
+      }
+
+      // CRUD операции
+      addBlock() {
+        this.showModal('Новый блок', `
+          <div class="form-group">
+            <label>Название блока</label>
+            <input type="text" id="blockName" placeholder="Например: Склад электроники">
+          </div>
+        `, () => {
+          const name = document.getElementById('blockName').value.trim();
+          if (!name) return false;
+          this.data.blocks.push({
+            id: this.generateId(),
+            name: name,
+            operations: []
+          });
+          this.saveData();
+          this.render();
+          this.notify('✅ Блок добавлен');
+          return true;
+        });
+      }
+
+      editBlock(blockId) {
+        const block = this.getBlock(blockId);
+        this.showModal('Редактировать блок', `
+          <div class="form-group">
+            <label>Название блока</label>
+            <input type="text" id="blockName" value="${block.name}">
+          </div>
+        `, () => {
+          const name = document.getElementById('blockName').value.trim();
+          if (!name) return false;
+          block.name = name;
+          this.saveData();
+          this.render();
+          this.notify('✅ Блок обновлён');
+          return true;
+        });
+      }
+
+      deleteBlock(blockId) {
+        if (!confirm('Удалить блок и все его операции?')) return;
+        this.data.blocks = this.data.blocks.filter(b => b.id !== blockId);
+        if (this.currentBlock === blockId) {
+          this.currentBlock = this.data.blocks[0]?.id || null;
+        }
+        this.saveData();
+        this.render();
+        this.notify('🗑️ Блок удалён');
+      }
+
+      addOperation(blockId) {
+        this.showModal('Новая операция', `
+          <div class="form-group">
+            <label>Название</label>
+            <input type="text" id="opName" placeholder="Например: Приём товара">
+          </div>
+          <div class="form-group">
+            <label>Описание</label>
+            <input type="text" id="opDesc" placeholder="Краткое описание">
+          </div>
+          <div class="form-group">
+            <label>Иконка (эмодзи)</label>
+            <input type="text" id="opIcon" placeholder="📦" maxlength="2">
+          </div>
+        `, () => {
+          const name = document.getElementById('opName').value.trim();
+          if (!name) return false;
+          const block = this.getBlock(blockId);
+          block.operations.push({
+            id: this.generateId(),
+            name: name,
+            description: document.getElementById('opDesc').value.trim(),
+            icon: document.getElementById('opIcon').value.trim() || '📋',
+            fields: []
+          });
+          this.saveData();
+          this.render();
+          this.notify('✅ Операция добавлена');
+          return true;
+        });
+      }
+
+      deleteOperation(blockId, opId) {
+        if (!confirm('Удалить операцию?')) return;
+        const block = this.getBlock(blockId);
+        block.operations = block.operations.filter(o => o.id !== opId);
+        this.saveData();
+        this.render();
+        this.notify('🗑️ Операция удалена');
+      }
+
+      addField(blockId, opId) {
+        this.showModal('Новое поле формы', `
+          <div class="form-group">
+            <label>Название поля</label>
+            <input type="text" id="fieldName" placeholder="Например: Номер накладной">
+          </div>
+          <div class="form-group">
+            <label>Тип поля</label>
+            <select id="fieldType">
+              <option value="text">Текст</option>
+              <option value="number">Число</option>
+              <option value="date">Дата</option>
+              <option value="textarea">Большой текст</option>
+              <option value="select">Список</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" id="fieldRequired" checked> Обязательное поле
+            </label>
+          </div>
+          <div class="form-group" id="optionsGroup" style="display:none;">
+            <label>Варианты списка (через запятую)</label>
+            <input type="text" id="fieldOptions" placeholder="Вариант 1, Вариант 2">
+          </div>
+        `, () => {
+          const name = document.getElementById('fieldName').value.trim();
+          if (!name) return false;
+          const type = document.getElementById('fieldType').value;
+          const op = this.getOperation(blockId, opId);
+          const field = {
+            name: name,
+            type: type,
+            required: document.getElementById('fieldRequired').checked
+          };
+          if (type === 'select') {
+            field.options = document.getElementById('fieldOptions').value.split(',').map(s => s.trim()).filter(s => s);
+          }
+          op.fields.push(field);
+          this.saveData();
+          this.render();
+          this.notify('✅ Поле добавлено');
+          return true;
+        }, () => {
+          document.getElementById('fieldType').onchange = (e) => {
+            document.getElementById('optionsGroup').style.display = e.target.value === 'select' ? 'block' : 'none';
+          };
+        });
+      }
+
+      deleteField(blockId, opId, fieldIdx) {
+        const op = this.getOperation(blockId, opId);
+        op.fields.splice(fieldIdx, 1);
+        this.saveData();
+        this.render();
+        this.notify('🗑️ Поле удалено');
+      }
+
+      showModal(title, contentHtml, onSave, onShow) {
+        const modal = document.getElementById('modal');
+        const modalContent = document.getElementById('modalContent');
+        modalContent.innerHTML = `
+          <h3 class="modal-title">${title}</h3>
+          ${contentHtml}
+          <div class="modal-actions">
+            <button class="cancel-btn" onclick="app.closeModal()">Отмена</button>
+            <button class="submit-btn" id="modalSaveBtn">Сохранить</button>
+          </div>
+        `;
+        modal.classList.add('show');
+        
+        document.getElementById('modalSaveBtn').onclick = () => {
+          const result = onSave();
+          if (result !== false) this.closeModal();
+        };
+        
+        if (onShow) onShow();
+      }
+
+      closeModal() {
+        document.getElementById('modal').classList.remove('show');
+      }
+
+      notify(message) {
+        const n = document.getElementById('notification');
+        n.textContent = message;
+        n.classList.add('show');
+        setTimeout(() => n.classList.remove('show'), 2500);
+      }
+    }
+
+    const app = new App();
+
+    // Закрытие модалки по клику на оверлей
+    document.getElementById('modal').addEventListener('click', (e) => {
+      if (e.target.id === 'modal') app.closeModal();
+    });
+  </script>
+</body>
+</html>
