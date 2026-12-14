@@ -14,7 +14,6 @@
       min-height: 100vh;
     }
     
-    /* Шапка */
     .header {
       background: white;
       padding: 16px 32px;
@@ -49,13 +48,11 @@
     
     .settings-btn:hover { background: #e2e8f0; }
     
-    /* Основная раскладка */
     .layout {
       display: flex;
       min-height: calc(100vh - 65px);
     }
     
-    /* Сайдбар с блоками */
     .sidebar {
       width: 280px;
       background: white;
@@ -109,7 +106,6 @@
       color: #dc2626;
     }
     
-    /* Контент */
     .content {
       flex: 1;
       padding: 32px;
@@ -128,7 +124,6 @@
       font-size: 15px;
     }
     
-    /* Карточки операций */
     .operations-header {
       display: flex;
       justify-content: space-between;
@@ -164,6 +159,7 @@
       padding: 24px;
       cursor: pointer;
       transition: all 0.2s;
+      position: relative;
     }
     
     .operation-card:hover {
@@ -190,10 +186,29 @@
       color: #1e293b;
     }
     
-    .operation-card p {
+    .help-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #64748b;
+      border: none;
+      cursor: pointer;
       font-size: 13px;
-      color: #94a3b8;
-      line-height: 1.4;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    
+    .help-btn:hover {
+      background: #3b82f6;
+      color: white;
+      transform: scale(1.1);
     }
     
     .empty-state {
@@ -208,7 +223,6 @@
       opacity: 0.5;
     }
     
-    /* Форма операции */
     .form-container {
       background: white;
       border-radius: 12px;
@@ -296,7 +310,6 @@
     
     .submit-btn:hover { background: #2563eb; }
     
-    /* Настройки */
     .settings-container {
       max-width: 900px;
     }
@@ -307,6 +320,7 @@
       margin-bottom: 24px;
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 0;
+      flex-wrap: wrap;
     }
     
     .settings-tab {
@@ -327,9 +341,6 @@
       color: #3b82f6;
       border-bottom-color: #3b82f6;
     }
-    
-    .settings-panel { display: none; }
-    .settings-panel.active { display: block; }
     
     .settings-section {
       background: white;
@@ -413,7 +424,6 @@
     .icon-btn:hover { background: #f1f5f9; }
     .icon-btn.danger:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
     
-    /* Модальное окно */
     .modal-overlay {
       position: fixed;
       top: 0;
@@ -433,7 +443,7 @@
       background: white;
       border-radius: 12px;
       padding: 32px;
-      max-width: 500px;
+      max-width: 560px;
       width: 90%;
       max-height: 90vh;
       overflow-y: auto;
@@ -464,7 +474,6 @@
     
     .cancel-btn:hover { background: #e2e8f0; }
     
-    /* Уведомление */
     .notification {
       position: fixed;
       top: 80px;
@@ -495,6 +504,20 @@
       font-size: 11px;
       margin-left: 8px;
     }
+    
+    .help-content {
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 8px;
+      line-height: 1.6;
+      color: #475569;
+      white-space: pre-wrap;
+    }
+    
+    .help-empty {
+      color: #94a3b8;
+      font-style: italic;
+    }
   </style>
 </head>
 <body>
@@ -515,7 +538,6 @@
   <div class="notification" id="notification"></div>
 
   <script>
-    // Данные по умолчанию
     const DEFAULT_DATA = {
       blocks: [
         {
@@ -525,8 +547,8 @@
             {
               id: 'receiving',
               name: 'Прием на склад',
-              description: 'Приёмка товаров по накладной',
               icon: '📥',
+              help: 'Приёмка товаров по накладной.\n\nПорядок действий:\n1. Отсканируйте или введите номер накладной\n2. Проверьте соответствие товара\n3. Укажите количество\n4. Сохраните документ',
               fields: [
                 { name: 'Номер накладной', type: 'text', required: true },
                 { name: 'Поставщик', type: 'text', required: true },
@@ -537,8 +559,8 @@
             {
               id: 'movement',
               name: 'Перемещение на склад',
-              description: 'Перемещение между зонами склада',
               icon: '📦',
+              help: 'Перемещение между зонами склада.\n\nИспользуется при:\n- Перераспределении товаров\n- Оптимизации хранения\n- Подготовке к отгрузке',
               fields: [
                 { name: 'Откуда', type: 'select', options: ['Зона приёмки', 'Зона A', 'Зона B'], required: true },
                 { name: 'Куда', type: 'select', options: ['Зона A', 'Зона B', 'Зона отгрузки'], required: true },
@@ -549,8 +571,8 @@
             {
               id: 'shipping',
               name: 'Выдача на доставку',
-              description: 'Передача заказов в доставку',
               icon: '🚚',
+              help: 'Передача заказов в доставку.\n\nПроверьте:\n- Комплектность заказа\n- Целостность упаковки\n- Адрес получателя',
               fields: [
                 { name: 'Номер заказа', type: 'text', required: true },
                 { name: 'Получатель', type: 'text', required: true },
@@ -567,8 +589,8 @@
             {
               id: 'software-receive',
               name: 'Приём лицензий',
-              description: 'Регистрация новых лицензий',
               icon: '💿',
+              help: 'Регистрация новых лицензий ПО в системе.',
               fields: [
                 { name: 'Название ПО', type: 'text', required: true },
                 { name: 'Лицензионный ключ', type: 'text', required: true },
@@ -578,8 +600,8 @@
             {
               id: 'software-issue',
               name: 'Выдача лицензии',
-              description: 'Передача лицензии сотруднику',
               icon: '🔑',
+              help: 'Передача лицензии сотруднику.',
               fields: [
                 { name: 'Лицензия', type: 'text', required: true },
                 { name: 'Сотрудник', type: 'text', required: true },
@@ -588,16 +610,16 @@
             }
           ]
         },
-        {
-          id: 'goods',
-          name: 'Склад товаров',
-          operations: []
-        },
-        {
-          id: 'storage',
-          name: 'Склад хранения',
-          operations: []
-        }
+        { id: 'goods', name: 'Склад товаров', operations: [] },
+        { id: 'storage', name: 'Склад хранения', operations: [] }
+      ],
+      dictionaries: [
+        { id: 'objects', name: 'Объекты', items: [] },
+        { id: 'cargos', name: 'Грузы', items: [] },
+        { id: 'offices', name: 'Офисы', items: [] },
+        { id: 'warehouses', name: 'Склады', items: [] },
+        { id: 'couriers', name: 'Курьеры', items: [] },
+        { id: 'users', name: 'Пользователи', items: [] }
       ]
     };
 
@@ -609,13 +631,27 @@
         this.settingsTab = 'blocks';
         this.editingBlock = null;
         this.editingOperation = null;
+        this.editingDictionary = null;
         this.render();
       }
 
       loadData() {
         const saved = localStorage.getItem('sklad2_data');
         if (saved) {
-          try { return JSON.parse(saved); } catch(e) {}
+          try {
+            const data = JSON.parse(saved);
+            // Миграция: добавляем справочники если их нет
+            if (!data.dictionaries) {
+              data.dictionaries = JSON.parse(JSON.stringify(DEFAULT_DATA.dictionaries));
+            }
+            // Миграция: добавляем поле help в операции
+            data.blocks.forEach(b => {
+              b.operations.forEach(o => {
+                if (o.help === undefined) o.help = '';
+              });
+            });
+            return data;
+          } catch(e) {}
         }
         return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
@@ -628,19 +664,11 @@
         return 'id_' + Math.random().toString(36).substr(2, 9);
       }
 
-      getBlock(id) {
-        return this.data.blocks.find(b => b.id === id);
-      }
+      getBlock(id) { return this.data.blocks.find(b => b.id === id); }
+      getOperation(blockId, opId) { return this.getBlock(blockId)?.operations.find(o => o.id === opId); }
+      getDictionary(id) { return this.data.dictionaries.find(d => d.id === id); }
 
-      getOperation(blockId, opId) {
-        const block = this.getBlock(blockId);
-        return block?.operations.find(o => o.id === opId);
-      }
-
-      goHome() {
-        this.currentView = 'blocks';
-        this.render();
-      }
+      goHome() { this.currentView = 'blocks'; this.render(); }
 
       selectBlock(blockId) {
         this.currentBlock = blockId;
@@ -655,11 +683,22 @@
         this.render();
       }
 
+      showHelp(blockId, opId, event) {
+        if (event) event.stopPropagation();
+        const op = this.getOperation(blockId, opId);
+        if (!op) return;
+        const content = op.help 
+          ? `<div class="help-content">${op.help}</div>`
+          : `<div class="help-content help-empty">Справка не заполнена. Добавьте текст в Настройки → Операции → редактирование.</div>`;
+        this.showModal(`❓ ${op.name}`, content, null, null, true);
+      }
+
       showSettings() {
         this.currentView = 'settings';
         this.settingsTab = 'blocks';
         this.editingBlock = null;
         this.editingOperation = null;
+        this.editingDictionary = null;
         this.render();
       }
 
@@ -667,6 +706,7 @@
         this.settingsTab = tab;
         this.editingBlock = null;
         this.editingOperation = null;
+        this.editingDictionary = null;
         this.render();
       }
 
@@ -681,7 +721,7 @@
         if (this.currentView === 'settings') {
           sidebar.innerHTML = `
             <div class="sidebar-title">Навигация</div>
-            <div class="block-item ${this.currentView === 'blocks' ? 'active' : ''}" onclick="app.goHome()">
+            <div class="block-item" onclick="app.goHome()">
               <span class="block-name">← Вернуться</span>
             </div>
           `;
@@ -689,7 +729,6 @@
         }
 
         let html = '<div class="sidebar-title">Блоки склада</div>';
-        
         this.data.blocks.forEach(block => {
           const count = block.operations.length;
           const active = block.id === this.currentBlock ? 'active' : '';
@@ -700,13 +739,11 @@
             </div>
           `;
         });
-        
         sidebar.innerHTML = html;
       }
 
       renderContent() {
         const content = document.getElementById('content');
-        
         if (this.currentView === 'blocks') {
           content.innerHTML = `
             <h1 class="page-title">Добро пожаловать</h1>
@@ -743,9 +780,9 @@
           block.operations.forEach(op => {
             opsHtml += `
               <div class="operation-card" onclick="app.showOperation('${block.id}', '${op.id}')">
+                <button class="help-btn" onclick="app.showHelp('${block.id}', '${op.id}', event)" title="Справка">?</button>
                 <div class="operation-icon">${op.icon || '📋'}</div>
                 <h3>${op.name}</h3>
-                <p>${op.description || ''}</p>
               </div>
             `;
           });
@@ -771,10 +808,9 @@
         if (!block || !op) return;
 
         let fieldsHtml = '';
-        op.fields.forEach((field, idx) => {
+        op.fields.forEach((field) => {
           const required = field.required ? 'required' : '';
           let inputHtml = '';
-          
           if (field.type === 'textarea') {
             inputHtml = `<textarea rows="3" ${required}></textarea>`;
           } else if (field.type === 'select') {
@@ -789,7 +825,6 @@
           } else {
             inputHtml = `<input type="text" ${required}>`;
           }
-
           fieldsHtml += `
             <div class="form-group">
               <label>${field.name}${field.required ? ' *' : ''}</label>
@@ -820,26 +855,21 @@
 
       renderSettings(content) {
         let panelHtml = '';
-        
-        if (this.settingsTab === 'blocks') {
-          panelHtml = this.renderBlocksSettings();
-        } else if (this.settingsTab === 'operations') {
-          panelHtml = this.renderOperationsSettings();
-        } else if (this.settingsTab === 'fields') {
-          panelHtml = this.renderFieldsSettings();
-        }
+        if (this.settingsTab === 'blocks') panelHtml = this.renderBlocksSettings();
+        else if (this.settingsTab === 'operations') panelHtml = this.renderOperationsSettings();
+        else if (this.settingsTab === 'fields') panelHtml = this.renderFieldsSettings();
+        else if (this.settingsTab === 'dictionaries') panelHtml = this.renderDictionariesSettings();
 
         content.innerHTML = `
           <div class="settings-container">
             <h1 class="page-title">Настройки</h1>
             <p class="page-subtitle">Управление структурой склада</p>
-            
             <div class="settings-tabs">
               <button class="settings-tab ${this.settingsTab === 'blocks' ? 'active' : ''}" onclick="app.switchSettingsTab('blocks')">Блоки</button>
               <button class="settings-tab ${this.settingsTab === 'operations' ? 'active' : ''}" onclick="app.switchSettingsTab('operations')">Операции</button>
               <button class="settings-tab ${this.settingsTab === 'fields' ? 'active' : ''}" onclick="app.switchSettingsTab('fields')">Формы</button>
+              <button class="settings-tab ${this.settingsTab === 'dictionaries' ? 'active' : ''}" onclick="app.switchSettingsTab('dictionaries')">Справочники</button>
             </div>
-            
             ${panelHtml}
           </div>
         `;
@@ -861,7 +891,6 @@
             </div>
           `;
         });
-
         return `
           <div class="settings-section">
             <div class="settings-section-header">
@@ -898,13 +927,13 @@
         let opsHtml = '';
         block.operations.forEach(op => {
           opsHtml += `
-            <div class="settings-item" onclick="app.editingOperation='${op.id}'; app.render()">
+            <div class="settings-item" onclick="app.editOperation('${block.id}', '${op.id}')">
               <div class="settings-item-info">
                 <div class="settings-item-name">${op.icon || '📋'} ${op.name}</div>
-                <div class="settings-item-meta">${op.fields.length} полей</div>
+                <div class="settings-item-meta">${op.fields.length} полей · ${op.help ? '📖 справка есть' : '⚠️ справка не заполнена'}</div>
               </div>
               <div class="settings-item-actions" onclick="event.stopPropagation()">
-                <button class="icon-btn" onclick="app.editingOperation='${op.id}'; app.render()">✏️</button>
+                <button class="icon-btn" onclick="app.editOperation('${block.id}', '${op.id}')">✏️</button>
                 <button class="icon-btn danger" onclick="app.deleteOperation('${block.id}', '${op.id}')">🗑️</button>
               </div>
             </div>
@@ -944,7 +973,6 @@
               </div>
             `;
           }
-
           const block = this.getBlock(this.editingBlock);
           let opsHtml = '';
           block.operations.forEach(op => {
@@ -957,7 +985,6 @@
               </div>
             `;
           });
-
           return `
             <div class="settings-section">
               <div class="settings-section-title">Выберите операцию: ${block.name}</div>
@@ -982,7 +1009,6 @@
             </div>
           `;
         });
-
         return `
           <div class="settings-section">
             <div class="settings-section-header">
@@ -995,7 +1021,63 @@
         `;
       }
 
-      // CRUD операции
+      renderDictionariesSettings() {
+        if (!this.editingDictionary) {
+          let itemsHtml = '';
+          this.data.dictionaries.forEach(dict => {
+            itemsHtml += `
+              <div class="settings-item" onclick="app.editingDictionary='${dict.id}'; app.render()">
+                <div class="settings-item-info">
+                  <div class="settings-item-name">📚 ${dict.name}</div>
+                  <div class="settings-item-meta">${dict.items.length} элементов</div>
+                </div>
+                <div class="settings-item-actions" onclick="event.stopPropagation()">
+                  <button class="icon-btn" onclick="app.editDictionary('${dict.id}')">✏️</button>
+                  <button class="icon-btn danger" onclick="app.deleteDictionary('${dict.id}')">🗑️</button>
+                </div>
+              </div>
+            `;
+          });
+          return `
+            <div class="settings-section">
+              <div class="settings-section-header">
+                <div class="settings-section-title">Справочники</div>
+                <button class="add-btn" onclick="app.addDictionary()">+ Добавить справочник</button>
+              </div>
+              ${itemsHtml || '<p style="color: #94a3b8; text-align: center; padding: 24px;">Нет справочников</p>'}
+            </div>
+          `;
+        }
+
+        const dict = this.getDictionary(this.editingDictionary);
+        let itemsHtml = '';
+        dict.items.forEach(item => {
+          itemsHtml += `
+            <div class="settings-item">
+              <div class="settings-item-info">
+                <div class="settings-item-name">${item.name}</div>
+                <div class="settings-item-meta">Код: ${item.code}</div>
+              </div>
+              <div class="settings-item-actions">
+                <button class="icon-btn" onclick="app.editDictItem('${dict.id}', '${item.id}')">✏️</button>
+                <button class="icon-btn danger" onclick="app.deleteDictItem('${dict.id}', '${item.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        });
+        return `
+          <div class="settings-section">
+            <div class="settings-section-header">
+              <div class="settings-section-title">Элементы: ${dict.name}</div>
+              <button class="add-btn" onclick="app.addDictItem('${dict.id}')">+ Добавить элемент</button>
+            </div>
+            ${itemsHtml || '<p style="color: #94a3b8; text-align: center; padding: 24px;">Справочник пуст. Добавьте первый элемент.</p>'}
+            <button class="back-btn" style="margin-top: 16px;" onclick="app.editingDictionary=null; app.render()">← К списку справочников</button>
+          </div>
+        `;
+      }
+
+      // === CRUD Блоки ===
       addBlock() {
         this.showModal('Новый блок', `
           <div class="form-group">
@@ -1005,14 +1087,8 @@
         `, () => {
           const name = document.getElementById('blockName').value.trim();
           if (!name) return false;
-          this.data.blocks.push({
-            id: this.generateId(),
-            name: name,
-            operations: []
-          });
-          this.saveData();
-          this.render();
-          this.notify('✅ Блок добавлен');
+          this.data.blocks.push({ id: this.generateId(), name, operations: [] });
+          this.saveData(); this.render(); this.notify('✅ Блок добавлен');
           return true;
         });
       }
@@ -1028,9 +1104,7 @@
           const name = document.getElementById('blockName').value.trim();
           if (!name) return false;
           block.name = name;
-          this.saveData();
-          this.render();
-          this.notify('✅ Блок обновлён');
+          this.saveData(); this.render(); this.notify('✅ Блок обновлён');
           return true;
         });
       }
@@ -1038,14 +1112,11 @@
       deleteBlock(blockId) {
         if (!confirm('Удалить блок и все его операции?')) return;
         this.data.blocks = this.data.blocks.filter(b => b.id !== blockId);
-        if (this.currentBlock === blockId) {
-          this.currentBlock = this.data.blocks[0]?.id || null;
-        }
-        this.saveData();
-        this.render();
-        this.notify('🗑️ Блок удалён');
+        if (this.currentBlock === blockId) this.currentBlock = this.data.blocks[0]?.id || null;
+        this.saveData(); this.render(); this.notify('🗑️ Блок удалён');
       }
 
+      // === CRUD Операции ===
       addOperation(blockId) {
         this.showModal('Новая операция', `
           <div class="form-group">
@@ -1053,12 +1124,12 @@
             <input type="text" id="opName" placeholder="Например: Приём товара">
           </div>
           <div class="form-group">
-            <label>Описание</label>
-            <input type="text" id="opDesc" placeholder="Краткое описание">
-          </div>
-          <div class="form-group">
             <label>Иконка (эмодзи)</label>
             <input type="text" id="opIcon" placeholder="📦" maxlength="2">
+          </div>
+          <div class="form-group">
+            <label>Справка (подсказка для оператора)</label>
+            <textarea id="opHelp" rows="5" placeholder="Опишите порядок выполнения операции, на что обратить внимание..."></textarea>
           </div>
         `, () => {
           const name = document.getElementById('opName').value.trim();
@@ -1066,14 +1137,38 @@
           const block = this.getBlock(blockId);
           block.operations.push({
             id: this.generateId(),
-            name: name,
-            description: document.getElementById('opDesc').value.trim(),
+            name,
             icon: document.getElementById('opIcon').value.trim() || '📋',
+            help: document.getElementById('opHelp').value,
             fields: []
           });
-          this.saveData();
-          this.render();
-          this.notify('✅ Операция добавлена');
+          this.saveData(); this.render(); this.notify('✅ Операция добавлена');
+          return true;
+        });
+      }
+
+      editOperation(blockId, opId) {
+        const op = this.getOperation(blockId, opId);
+        this.showModal('Редактировать операцию', `
+          <div class="form-group">
+            <label>Название</label>
+            <input type="text" id="opName" value="${op.name}">
+          </div>
+          <div class="form-group">
+            <label>Иконка (эмодзи)</label>
+            <input type="text" id="opIcon" value="${op.icon || ''}" maxlength="2">
+          </div>
+          <div class="form-group">
+            <label>Справка (подсказка для оператора)</label>
+            <textarea id="opHelp" rows="8" placeholder="Опишите порядок выполнения операции...">${op.help || ''}</textarea>
+          </div>
+        `, () => {
+          const name = document.getElementById('opName').value.trim();
+          if (!name) return false;
+          op.name = name;
+          op.icon = document.getElementById('opIcon').value.trim() || '📋';
+          op.help = document.getElementById('opHelp').value;
+          this.saveData(); this.render(); this.notify('✅ Операция обновлена');
           return true;
         });
       }
@@ -1082,11 +1177,10 @@
         if (!confirm('Удалить операцию?')) return;
         const block = this.getBlock(blockId);
         block.operations = block.operations.filter(o => o.id !== opId);
-        this.saveData();
-        this.render();
-        this.notify('🗑️ Операция удалена');
+        this.saveData(); this.render(); this.notify('🗑️ Операция удалена');
       }
 
+      // === CRUD Поля ===
       addField(blockId, opId) {
         this.showModal('Новое поле формы', `
           <div class="form-group">
@@ -1104,9 +1198,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>
-              <input type="checkbox" id="fieldRequired" checked> Обязательное поле
-            </label>
+            <label><input type="checkbox" id="fieldRequired" checked> Обязательное поле</label>
           </div>
           <div class="form-group" id="optionsGroup" style="display:none;">
             <label>Варианты списка (через запятую)</label>
@@ -1117,18 +1209,12 @@
           if (!name) return false;
           const type = document.getElementById('fieldType').value;
           const op = this.getOperation(blockId, opId);
-          const field = {
-            name: name,
-            type: type,
-            required: document.getElementById('fieldRequired').checked
-          };
+          const field = { name, type, required: document.getElementById('fieldRequired').checked };
           if (type === 'select') {
             field.options = document.getElementById('fieldOptions').value.split(',').map(s => s.trim()).filter(s => s);
           }
           op.fields.push(field);
-          this.saveData();
-          this.render();
-          this.notify('✅ Поле добавлено');
+          this.saveData(); this.render(); this.notify('✅ Поле добавлено');
           return true;
         }, () => {
           document.getElementById('fieldType').onchange = (e) => {
@@ -1140,35 +1226,124 @@
       deleteField(blockId, opId, fieldIdx) {
         const op = this.getOperation(blockId, opId);
         op.fields.splice(fieldIdx, 1);
-        this.saveData();
-        this.render();
-        this.notify('🗑️ Поле удалено');
+        this.saveData(); this.render(); this.notify('🗑️ Поле удалено');
       }
 
-      showModal(title, contentHtml, onSave, onShow) {
+      // === CRUD Справочники ===
+      addDictionary() {
+        this.showModal('Новый справочник', `
+          <div class="form-group">
+            <label>Название справочника</label>
+            <input type="text" id="dictName" placeholder="Например: Категории товаров">
+          </div>
+        `, () => {
+          const name = document.getElementById('dictName').value.trim();
+          if (!name) return false;
+          this.data.dictionaries.push({ id: this.generateId(), name, items: [] });
+          this.saveData(); this.render(); this.notify('✅ Справочник добавлен');
+          return true;
+        });
+      }
+
+      editDictionary(dictId) {
+        const dict = this.getDictionary(dictId);
+        this.showModal('Редактировать справочник', `
+          <div class="form-group">
+            <label>Название справочника</label>
+            <input type="text" id="dictName" value="${dict.name}">
+          </div>
+        `, () => {
+          const name = document.getElementById('dictName').value.trim();
+          if (!name) return false;
+          dict.name = name;
+          this.saveData(); this.render(); this.notify('✅ Справочник обновлён');
+          return true;
+        });
+      }
+
+      deleteDictionary(dictId) {
+        if (!confirm('Удалить справочник и все его элементы?')) return;
+        this.data.dictionaries = this.data.dictionaries.filter(d => d.id !== dictId);
+        this.saveData(); this.render(); this.notify('🗑️ Справочник удалён');
+      }
+
+      addDictItem(dictId) {
+        this.showModal('Новый элемент справочника', `
+          <div class="form-group">
+            <label>Код (уникальный идентификатор)</label>
+            <input type="text" id="itemCode" placeholder="Например: K001">
+          </div>
+          <div class="form-group">
+            <label>Название</label>
+            <input type="text" id="itemName" placeholder="Например: Курьер Иванов">
+          </div>
+        `, () => {
+          const code = document.getElementById('itemCode').value.trim();
+          const name = document.getElementById('itemName').value.trim();
+          if (!code || !name) return false;
+          const dict = this.getDictionary(dictId);
+          dict.items.push({ id: this.generateId(), code, name });
+          this.saveData(); this.render(); this.notify('✅ Элемент добавлен');
+          return true;
+        });
+      }
+
+      editDictItem(dictId, itemId) {
+        const dict = this.getDictionary(dictId);
+        const item = dict.items.find(i => i.id === itemId);
+        this.showModal('Редактировать элемент', `
+          <div class="form-group">
+            <label>Код</label>
+            <input type="text" id="itemCode" value="${item.code}">
+          </div>
+          <div class="form-group">
+            <label>Название</label>
+            <input type="text" id="itemName" value="${item.name}">
+          </div>
+        `, () => {
+          const code = document.getElementById('itemCode').value.trim();
+          const name = document.getElementById('itemName').value.trim();
+          if (!code || !name) return false;
+          item.code = code;
+          item.name = name;
+          this.saveData(); this.render(); this.notify('✅ Элемент обновлён');
+          return true;
+        });
+      }
+
+      deleteDictItem(dictId, itemId) {
+        if (!confirm('Удалить элемент?')) return;
+        const dict = this.getDictionary(dictId);
+        dict.items = dict.items.filter(i => i.id !== itemId);
+        this.saveData(); this.render(); this.notify('🗑️ Элемент удалён');
+      }
+
+      // === Модалка ===
+      showModal(title, contentHtml, onSave, onShow, readOnly = false) {
         const modal = document.getElementById('modal');
         const modalContent = document.getElementById('modalContent');
+        const actionsHtml = readOnly 
+          ? `<div class="modal-actions"><button class="submit-btn" onclick="app.closeModal()">Понятно</button></div>`
+          : `<div class="modal-actions">
+              <button class="cancel-btn" onclick="app.closeModal()">Отмена</button>
+              <button class="submit-btn" id="modalSaveBtn">Сохранить</button>
+            </div>`;
         modalContent.innerHTML = `
           <h3 class="modal-title">${title}</h3>
           ${contentHtml}
-          <div class="modal-actions">
-            <button class="cancel-btn" onclick="app.closeModal()">Отмена</button>
-            <button class="submit-btn" id="modalSaveBtn">Сохранить</button>
-          </div>
+          ${actionsHtml}
         `;
         modal.classList.add('show');
-        
-        document.getElementById('modalSaveBtn').onclick = () => {
-          const result = onSave();
-          if (result !== false) this.closeModal();
-        };
-        
+        if (!readOnly) {
+          document.getElementById('modalSaveBtn').onclick = () => {
+            const result = onSave();
+            if (result !== false) this.closeModal();
+          };
+        }
         if (onShow) onShow();
       }
 
-      closeModal() {
-        document.getElementById('modal').classList.remove('show');
-      }
+      closeModal() { document.getElementById('modal').classList.remove('show'); }
 
       notify(message) {
         const n = document.getElementById('notification');
@@ -1180,7 +1355,6 @@
 
     const app = new App();
 
-    // Закрытие модалки по клику на оверлей
     document.getElementById('modal').addEventListener('click', (e) => {
       if (e.target.id === 'modal') app.closeModal();
     });
