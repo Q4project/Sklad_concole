@@ -1055,60 +1055,57 @@
       deleteOperation(bid, oid) { if(!confirm('Удалить?')) return; this.getBlock(bid).operations = this.getBlock(bid).operations.filter(o=>o.id!==oid); this.saveData(); this.render(); this.notify('🗑️ Удалено'); }
 
       buildFieldModal(field) {
-        const m = field.modes || ['manual'];
-        const isScannerField = field.type === 'scanner' || field.type === 'scannerItems';
-        const objectsDict = this.getDictionary('objects');
-        const allowedTypes = field.allowedObjectTypes || [];
-        
-        let objectTypesCheckboxes = '';
-        if (objectsDict) {
-          objectTypesCheckboxes = objectsDict.items.map(obj => {
-            const checked = allowedTypes.includes(obj.values['Код']) ? 'checked' : '';
-            return `<label style="display:flex; align-items:center; gap:8px; padding:6px 0; cursor:pointer;">
-              <input type="checkbox" name="allowedObjectType" value="${obj.values['Код']}" ${checked}>
-              <span>${obj.values['Префикс']} ${obj.values['Наименование']}</span>
-            </label>`;
-          }).join('');
-        }
-        
-        return `
-          <div class="modal-section">
-            <div class="modal-section-title">Основное</div>
-            <div class="form-group"><label>Название</label><input type="text" id="fieldName" value="${field.name||''}"></div>
-            <div class="form-group"><label>Назначение</label><select id="fieldType">
-              <option value="text" ${field.type==='text'?'selected':''}>Текст</option>
-              <option value="number" ${field.type==='number'?'selected':''}>Число</option>
-              <option value="date" ${field.type==='date'?'selected':''}>Дата</option>
-              <option value="textarea" ${field.type==='textarea'?'selected':''}>Большой текст</option>
-              <option value="scanner" ${field.type==='scanner'?'selected':''}>📥 Источник</option>
-              <option value="scannerItems" ${field.type==='scannerItems'?'selected':''}>📦 Рабочая область</option>
-            </select></div>
-          </div>
-          <div class="modal-section">
-            <div class="modal-section-title">Способы заполнения</div>
-            <div class="modes-check">
-              <label><input type="checkbox" id="mode_scan" ${m.includes('scan')?'checked':''}> 📷 Скан</label>
-              <label><input type="checkbox" id="mode_select" ${m.includes('select')?'checked':''}> 🔗 Справочник</label>
-            </div>
-          </div>
-          ${isScannerField ? `
-          <div class="modal-section" id="allowedTypesSection">
-            <div class="modal-section-title">🎯 Разрешённые типы объектов</div>
-            <div style="font-size:13px; color:#64748b; margin-bottom:12px;">Выберите хотя бы один тип. Только элементы этих справочников можно будет выбрать/отсканировать.</div>
-            <div class="modes-check">
-              ${objectTypesCheckboxes}
-            </div>
-          </div>
-          ` : ''}
-          <div class="modal-section">
-            <div class="modal-section-title">Валидация</div>
-            <div class="modes-check">
-              <label><input type="checkbox" id="fieldRequired" ${field.required?'checked':''}> Обязательное</label>
-            </div>
-          </div>
-        `;
-      }
-
+const m = field.modes || ['manual'];
+const isScannerField = field.type === 'scanner' || field.type === 'scannerItems';
+const objectsDict = this.getDictionary('objects');
+const allowedTypes = field.allowedObjectTypes || [];
+let objectTypesCheckboxes = '';
+if (objectsDict) {
+objectTypesCheckboxes = objectsDict.items.map(obj => {
+const checked = allowedTypes.includes(obj.values['Код']) ? 'checked' : '';
+return `<label style="display:flex; align-items:center; gap:8px; padding:6px 0; cursor:pointer;">
+<input type="checkbox" name="allowedObjectType" value="${obj.values['Код']}" ${checked}>
+<span>${obj.values['Префикс']} ${obj.values['Наименование']}</span>
+</label>`;
+}).join('');
+}
+return `
+<div class="modal-section">
+<div class="modal-section-title">Основное</div>
+<div class="form-group"><label>Название</label><input type="text" id="fieldName" value="${field.name||''}"></div>
+<div class="form-group"><label>Назначение</label><select id="fieldType">
+<option value="text" ${field.type==='text'?'selected':''}>Текст</option>
+<option value="number" ${field.type==='number'?'selected':''}>Число</option>
+<option value="date" ${field.type==='date'?'selected':''}>Дата</option>
+<option value="textarea" ${field.type==='textarea'?'selected':''}>Большой текст</option>
+<option value="scanner" ${field.type==='scanner'?'selected':''}>📥 Источник</option>
+<option value="scannerItems" ${field.type==='scannerItems'?'selected':''}>📦 Рабочая область</option>
+</select></div>
+</div>
+<div class="modal-section">
+<div class="modal-section-title">Способы заполнения</div>
+<div class="modes-check">
+<label><input type="checkbox" id="mode_scan" ${m.includes('scan')?'checked':''}> 📷 Скан</label>
+<label><input type="checkbox" id="mode_select" ${m.includes('select')?'checked':''}> 🔗 Справочник</label>
+</div>
+</div>
+${isScannerField ? `
+<div class="modal-section" id="allowedTypesSection">
+<div class="modal-section-title">🎯 Разрешённые типы объектов</div>
+<div style="font-size:13px; color:#64748b; margin-bottom:12px;">Выберите хотя бы один тип. Только элементы этих справочников можно будет выбрать/отсканировать.</div>
+<div class="modes-check">
+${objectTypesCheckboxes}
+</div>
+</div>
+` : ''}
+<div class="modal-section">
+<div class="modal-section-title">Валидация</div>
+<div class="modes-check">
+<label><input type="checkbox" id="fieldRequired" ${field.required?'checked':''}> Обязательное</label>
+</div>
+</div>
+`;
+}
       collectField(field) {
     const name = document.getElementById('fieldName').value.trim();
     if(!name) return false;
@@ -1122,6 +1119,49 @@
         this.notify('⚠️ Выберите хотя бы один способ заполнения', true);
         return false;
     }
+
+    field.name = name;
+    field.type = type;
+    field.modes = modes;
+    field.required = document.getElementById('fieldRequired').checked;
+
+    const isScannerType = (type === 'scanner' || type === 'scannerItems');
+    const useDictionary = (type === 'select' || modes.includes('select'));
+
+    // 1. Обработка разрешенных типов объектов
+    if (isScannerType || useDictionary) {
+        const allowedTypes = [];
+        document.querySelectorAll('[name="allowedObjectType"]:checked').forEach(cb => allowedTypes.push(cb.value));
+
+        if (isScannerType && allowedTypes.length === 0) {
+            this.notify('⚠️ Выберите хотя бы один тип объекта для сканера', true);
+            return false;
+        }
+
+        if (allowedTypes.length > 0) {
+            field.allowedObjectTypes = allowedTypes;
+        } else {
+            delete field.allowedObjectTypes;
+        }
+    } else {
+        delete field.allowedObjectTypes;
+    }
+
+    // 2. Обработка привязки к конкретному справочнику
+    if (useDictionary) {
+        const dictIdSelect = document.getElementById('fieldDictionaryId');
+        if (dictIdSelect && dictIdSelect.value) {
+            field.dictionaryId = dictIdSelect.value;
+        } else if (!field.allowedObjectTypes) {
+            this.notify('⚠️ Выберите справочник или разрешённые типы объектов', true);
+            return false;
+        }
+    } else {
+        delete field.dictionaryId;
+    }
+
+    return true;
+}
 
     field.name = name;
     field.type = type;
