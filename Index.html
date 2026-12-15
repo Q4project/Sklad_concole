@@ -231,6 +231,7 @@
     const MAX_TABS = 5;
     const DRAFT_LIFETIME_DAYS = 7;
     const UNKNOWN_CLIENT_ID = 'client_unknown';
+    const UNKNOWN_OFFICE_ID = 'office_unknown';
 
     const DEFAULT_USER_PERMISSIONS = {
       blocks_view: true, operations_view: true, operations_create: true,
@@ -287,8 +288,14 @@
           {name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}, {name: 'Вес (кг)', type: 'number'},
           {name: 'Клиент', type: 'dictionary', refDictId: 'clients', required: true}
         ], items: [] },
-        { id: 'offices', name: 'Офисы', fields: [{name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}, {name: 'Адрес', type: 'text'}], items: [] },
-        { id: 'warehouses', name: 'Склады', fields: [{name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}], items: [] },
+        { id: 'offices', name: 'Офисы', fields: [{name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}, {name: 'Адрес', type: 'text'}], items: [
+  { id: 'office_unknown', values: { 'Код': 'UNKNOWN', 'Название': 'Неизвестный офис' } }
+] },
+        { id: 'warehouses', name: 'Склады', fields: [
+  {name: 'Код', type: 'text'},
+  {name: 'Название', type: 'text'},
+  {name: 'Офис', type: 'dictionary', refDictId: 'offices', required: true}
+], items: [] },
         { id: 'couriers', name: 'Курьеры', fields: [{name: 'Код', type: 'text'}, {name: 'ФИО', type: 'text'}, {name: 'Телефон', type: 'text'}], items: [] },
         { id: 'users', name: 'Пользователи', fields: [{name: 'Код', type: 'text'}, {name: 'ФИО', type: 'text'}, {name: 'Должность', type: 'text'}], items: [] },
         { id: 'clients', name: 'Клиенты', fields: [{name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}], items: [
@@ -356,6 +363,17 @@
           if (!cargosDict.fields.find(f => f.name === 'Клиент')) cargosDict.fields.push({ name: 'Клиент', type: 'dictionary', refDictId: 'clients', required: true });
           cargosDict.items.forEach(item => { if (!item.values['Клиент']) item.values['Клиент'] = UNKNOWN_CLIENT_ID; });
         }
+        const officesDict = data.dictionaries.find(d => d.id === 'offices');
+if (officesDict && !officesDict.items.find(i => i.id === UNKNOWN_OFFICE_ID)) {
+  officesDict.items.unshift({ id: UNKNOWN_OFFICE_ID, values: { 'Код': 'UNKNOWN', 'Название': 'Неизвестный офис' } });
+}
+const warehousesDict = data.dictionaries.find(d => d.id === 'warehouses');
+if (warehousesDict) {
+  if (!warehousesDict.fields.find(f => f.name === 'Офис')) {
+    warehousesDict.fields.push({ name: 'Офис', type: 'dictionary', refDictId: 'offices', required: true });
+  }
+  warehousesDict.items.forEach(item => { if (!item.values['Офис']) item.values['Офис'] = UNKNOWN_OFFICE_ID; });
+}
         const objectsDict = data.dictionaries.find(d => d.id === 'objects');
         if (objectsDict) {
           if (!objectsDict.fields.find(f => f.name === 'Связанный справочник')) objectsDict.fields.push({name:'Связанный справочник', type:'dictionary', refDictId: 'self'});
@@ -390,6 +408,19 @@
       saveData() { localStorage.setItem('sklad2_data_v6', JSON.stringify(this.data)); }
       scheduleSave() { clearTimeout(this._saveDebounce); this._saveDebounce = setTimeout(() => this.saveData(), 2000); }
       generateId() { return 'id_' + Math.random().toString(36).substr(2, 9); }
+      getNextCode(dict, fieldName) {
+  const items = dict.items;
+  if (items.length === 0) return '000001';
+  let maxNum = 0;
+  items.forEach(item => {
+    const val = item.values[fieldName];
+    if (val && /^\d+$/.test(val)) {
+      const num = parseInt(val, 10);
+      if (num > maxNum) maxNum = num;
+    }
+  });
+  return String(maxNum + 1).padStart(6, '0');
+}
       getBlock(id) { return this.data.blocks.find(b => b.id === id); }
       getOperation(blockId, opId) { return this.getBlock(blockId)?.operations.find(o => o.id === opId); }
       getDictionary(id) { return this.data.dictionaries.find(d => d.id === id); }
@@ -631,11 +662,12 @@
         if (!st.source) controls += `<div style="padding: 0 20px 12px;"><div class="scanner-error">⚠️ Сначала укажите источник</div></div>`;
         let itemsHtml = '';
         if (st.items.length === 0) itemsHtml = `<div class="work-area-empty">📭 Пока пусто</div>`;
-        else { itemsHtml = `<table class="work-area-table"><thead><tr><th>Тип</th><th>Код</th><th>Название</th><th>Владелец</th><th></th></tr></thead><tbody>`; st.items.forEach((i, idx) => { const owner = this.getOwnerName(i.item, i.dict); itemsHtml += `<tr><td><span class="prefix-badge">${i.objType.values['Префикс']}</span> ${i.objType.values['Название']}</td><td><strong>${i.item.values[i.dict.fields[0].name]}</strong></td><td>${this.getItemLabel(i.item, i.dict)}</td><td>${owner ? `<span class="owner-badge">${owner}</span>` : '<span style="color:#94a3b8;">—</span>'}</td><td style="text-align:right;"><button type="button" class="remove-row" onclick="window.app.removeItem(${idx})">✕</button></td></tr>`; }); itemsHtml += '</tbody></table>'; }
+        else { itemsHtml = `<table class="work-area-table"><thead><tr><th>Тип</th><th>Код</th><th>Название</th><th>Владелец</th><th>Офис</th><th></th></tr></thead><tbody>`; st.items.forEach((i, idx) => { const owner = this.getOwnerName(i.item, i.dict); const office = this.getOfficeName(i.item, i.dict); itemsHtml += `<tr><td><span class="prefix-badge">${i.objType.values['Префикс']}</span> ${i.objType.values['Название']}</td><td><strong>${i.item.values[i.dict.fields[0].name]}</strong></td><td>${this.getItemLabel(i.item, i.dict)}</td><td>${owner ? `<span class="owner-badge">${owner}</span>` : '<span style="color:#94a3b8;">—</span>'}</td><td>${office ? `<span class="owner-badge">${office}</span>` : '<span style="color:#94a3b8;">—</span>'}</td><td style="text-align:right;"><button type="button" class="remove-row" onclick="window.app.removeItem(${idx})">✕</button></td></tr>`; }); itemsHtml += '</tbody></table>'; }
         return `<div class="work-area">${controls}${itemsHtml}</div>`;
       }
 
       getOwnerName(item, dict) { const clientField = dict.fields.find(f => f.name === 'Клиент'); if (!clientField) return ''; return this.getDictFieldValue(item, clientField); }
+getOfficeName(item, dict) { const officeField = dict.fields.find(f => f.name === 'Офис'); if (!officeField) return ''; return this.getDictFieldValue(item, officeField); }
 
       handleScannerSourceEnter(event) { if (event.key !== 'Enter') return; event.preventDefault(); const input = document.getElementById('scanner_source'); const result = this.parseCode(input.value); if (result.error) { this.setScannerState({ sourceError: result.error, source: null }); this.render(); return; } this.setScannerState({ source: { ...result, rawCode: input.value.trim() }, sourceError: null }); this.render(); setTimeout(() => { const ii = document.getElementById('scanner_item'); if (ii && !ii.disabled) ii.focus(); }, 50); }
       handleScannerItemEnter(event) { if (event.key !== 'Enter') return; event.preventDefault(); const input = document.getElementById('scanner_item'); const result = this.parseCode(input.value); if (result.error) { this.setScannerState({ itemError: result.error }); this.render(); return; } this.pushItem(result); }
@@ -647,7 +679,7 @@
         const renderList = (filter = '') => {
           const filtered = dict.items.filter(item => { if (!filter) return true; const search = filter.toLowerCase(); return Object.values(item.values).some(v => String(v).toLowerCase().includes(search)); });
           if (filtered.length === 0) return `<div class="picker-empty">${filter ? 'Ничего не найдено' : 'Справочник пуст.'}</div>`;
-          return `<div class="picker-list">${filtered.map(item => { const name = this.getItemLabel(item, dict); const code = item.values[dict.fields[0].name]; const extras = dict.fields.slice(1).filter(f => f.type !== 'dictionary').map(f => `${f.name}: ${item.values[f.name]}`).filter(v => v && !v.endsWith(': ')); const clientField = dict.fields.find(f => f.name === 'Клиент'); if (clientField) { const cn = this.getDictFieldValue(item, clientField); if (cn) extras.push(`Клиент: ${cn}`); } return `<div class="picker-item" onclick="window.app.pickItem('${dictId}', '${item.id}', '${target}')"><div class="picker-item-name">${name}</div><div class="picker-item-meta">Код: ${code}${extras.length ? ' · ' + extras.join(' · ') : ''}</div></div>`; }).join('')}</div>`;
+          return `<div class="picker-list">${filtered.map(item => { const name = this.getItemLabel(item, dict); const code = item.values[dict.fields[0].name]; const extras = dict.fields.slice(1).filter(f => f.type !== 'dictionary').map(f => `${f.name}: ${item.values[f.name]}`).filter(v => v && !v.endsWith(': ')); const clientField = dict.fields.find(f => f.name === 'Клиент'); if (clientField) { const cn = this.getDictFieldValue(item, clientField); if (cn) extras.push(`Клиент: ${cn}`); } const officeField = dict.fields.find(f => f.name === 'Офис'); if (officeField) { const on = this.getDictFieldValue(item, officeField); if (on) extras.push(`Офис: ${on}`); } return `<div class="picker-item" onclick="window.app.pickItem('${dictId}', '${item.id}', '${target}')"><div class="picker-item-name">${name}</div><div class="picker-item-meta">Код: ${code}${extras.length ? ' · ' + extras.join(' · ') : ''}</div></div>`; }).join('')}</div>`;
         };
         this._pickerRender = renderList;
         this.showModal(title, `<div class="picker-search"><input type="text" id="picker_search" placeholder="Поиск..." oninput="window.app.filterPicker(this.value)"></div><div id="picker_list">${renderList('')}</div>`, null, null, true);
@@ -854,7 +886,7 @@
         }
         const dict = this.getDictionary(this.editingDictionary); const canEdit = this.hasPermission('dictionaries_edit'); let subContent = '';
         if (this.dictSubTab === 'fields') { const fieldsHtml = dict.fields.map((f, idx) => `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${f.name} ${f.required ? '<span style="color:#dc2626;">*</span>' : ''}</div><div class="settings-item-meta">Тип: ${f.type === 'dictionary' ? `🔗 ${this.getDictionaryName(f.refDictId)}` : f.type}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn danger" onclick="window.app.deleteDictField('${dict.id}', ${idx})">🗑️</button>` : ''}</div></div>`).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Поля "${dict.name}"</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictField(\''+dict.id+'\')">+ Поле</button>' : ''}</div>${fieldsHtml}</div>`; }
-        else { const itemsHtml = dict.items.map(item => { const label = this.getItemLabel(item, dict) || item.values[dict.fields[1]?.name] || '—'; const code = item.values[dict.fields[0]?.name] || ''; const isObjects = dict.id === 'objects'; const clientField = dict.fields.find(f => f.name === 'Клиент'); const clientName = clientField ? this.getDictFieldValue(item, clientField) : ''; return `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${label} ${isObjects && item.values['Префикс'] ? `<span class="prefix-badge">${item.values['Префикс']}</span>` : ''}</div><div class="settings-item-meta">Код: <span class="code-badge">${code}</span>${isObjects ? ' <span class="integration-note">(интеграции)</span>' : ''}${clientName ? ` · <span class="owner-badge">${clientName}</span>` : ''}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn" onclick="window.app.editDictItem('${dict.id}', '${item.id}')">✏️</button><button class="icon-btn danger" onclick="window.app.deleteDictItem('${dict.id}', '${item.id}')">🗑️</button>` : ''}</div></div>`; }).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Элементы: ${dict.name}</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictItem(\''+dict.id+'\')">+ Элемент</button>' : ''}</div>${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}</div>`; }
+        else { const itemsHtml = dict.items.map(item => { const label = this.getItemLabel(item, dict) || item.values[dict.fields[1]?.name] || '—'; const code = item.values[dict.fields[0]?.name] || ''; const isObjects = dict.id === 'objects'; const clientField = dict.fields.find(f => f.name === 'Клиент'); const clientName = clientField ? this.getDictFieldValue(item, clientField) : ''; const officeField = dict.fields.find(f => f.name === 'Офис'); const officeName = officeField ? this.getDictFieldValue(item, officeField) : ''; return `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${label} ${isObjects && item.values['Префикс'] ? `<span class="prefix-badge">${item.values['Префикс']}</span>` : ''}</div><div class="settings-item-meta">Код: <span class="code-badge">${code}</span>${isObjects ? ' <span class="integration-note">(интеграции)</span>' : ''}${clientName ? ` · <span class="owner-badge">${clientName}</span>` : ''}${officeName ? ` · <span class="owner-badge">${officeName}</span>` : ''}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn" onclick="window.app.editDictItem('${dict.id}', '${item.id}')">✏️</button><button class="icon-btn danger" onclick="window.app.deleteDictItem('${dict.id}', '${item.id}')">🗑️</button>` : ''}</div></div>`; }).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Элементы: ${dict.name}</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictItem(\''+dict.id+'\')">+ Элемент</button>' : ''}</div>${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}</div>`; }
         return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">📚 ${dict.name}</div><button class="back-btn" onclick="window.app.editingDictionary=null; window.app.render()">← Назад</button></div><div class="sub-tabs"><button class="sub-tab ${this.dictSubTab === 'items' ? 'active' : ''}" onclick="window.app.dictSubTab='items'; window.app.render()">Элементы (${dict.items.length})</button><button class="sub-tab ${this.dictSubTab === 'fields' ? 'active' : ''}" onclick="window.app.dictSubTab='fields'; window.app.render()">Поля (${dict.fields.length})</button></div>${subContent}</div>`;
       }
 
@@ -863,7 +895,26 @@
       deleteDictionary(id) { if(!confirm('Удалить?')) return; this.data.dictionaries = this.data.dictionaries.filter(d=>d.id!==id); this.saveData(); this.render(); this.notify('🗑️ Удалён'); }
       addDictField(did) { const dict = this.getDictionary(did); const otherDicts = this.data.dictionaries.filter(d => d.id !== did).map(d => `<option value="${d.id}">${d.name}</option>`).join(''); this.showModal('Новое поле', `<div class="form-group"><label>Название</label><input type="text" id="fName"></div><div class="form-group"><label>Тип</label><select id="fType" onchange="document.getElementById('refDictGroup').style.display = this.value==='dictionary'?'block':'none'; document.getElementById('fRequiredGroup').style.display = this.value==='dictionary'?'block':'none';"><option value="text">Текст</option><option value="number">Число</option><option value="date">Дата</option><option value="dictionary">🔗 Ссылка</option></select></div><div class="form-group" id="refDictGroup" style="display:none;"><label>Справочник</label><select id="fRefDict">${otherDicts}</select></div><div class="form-group" id="fRequiredGroup" style="display:none;"><label><input type="checkbox" id="fRequired"> Обязательное</label></div>`, () => { const n = document.getElementById('fName').value.trim(); if(!n) return false; const type = document.getElementById('fType').value; const field = { name: n, type }; if (type === 'dictionary') { field.refDictId = document.getElementById('fRefDict').value; field.required = document.getElementById('fRequired').checked; } this.getDictionary(did).fields.push(field); this.saveData(); this.render(); this.notify('✅ Добавлено'); return true; }); }
       deleteDictField(did, idx) { if(!confirm('Удалить?')) return; this.getDictionary(did).fields.splice(idx, 1); this.saveData(); this.render(); this.notify('🗑️ Удалено'); }
-      addDictItem(did) { const dict = this.getDictionary(did); let fieldsHtml = dict.fields.map(f => this.buildDictFieldInput(f, dict, null)).join(''); this.showModal(`Новый элемент: ${dict.name}`, fieldsHtml, () => { const values = {}; for (let f of dict.fields) { const val = document.getElementById(`val_${f.name.replace(/\s/g,'_')}`).value.trim(); if (!val && f.name === dict.fields[0].name) return false; if (!val && f.required) { this.notify(`"${f.name}" обязательно`, true); return false; } values[f.name] = val; } dict.items.push({id:this.generateId(), values}); this.saveData(); this.render(); this.notify('✅ Добавлен'); return true; }); }
+      addDictItem(did) {
+  const dict = this.getDictionary(did);
+  const codeField = dict.fields[0];
+  const nextCode = this.getNextCode(dict, codeField.name);
+  let fieldsHtml = dict.fields.map(f => {
+    const cur = f.name === codeField.name ? nextCode : '';
+    return this.buildDictFieldInput(f, dict, { values: { [f.name]: cur } });
+  }).join('');
+  this.showModal(`Новый элемент: ${dict.name}`, fieldsHtml, () => {
+    const values = {};
+    for (let f of dict.fields) {
+      const val = document.getElementById(`val_${f.name.replace(/\s/g,'_')}`).value.trim();
+      if (!val && f.name === codeField.name) return false;
+      if (!val && f.required) { this.notify(`"${f.name}" обязательно`, true); return false; }
+      values[f.name] = val;
+    }
+    dict.items.push({id:this.generateId(), values});
+    this.saveData(); this.render(); this.notify('✅ Добавлен'); return true;
+  });
+}
       editDictItem(did, iid) { const dict = this.getDictionary(did); const item = dict.items.find(i=>i.id===iid); let fieldsHtml = dict.fields.map(f => this.buildDictFieldInput(f, dict, item)).join(''); this.showModal(`Редактировать: ${dict.name}`, fieldsHtml, () => { for (let f of dict.fields) { const val = document.getElementById(`val_${f.name.replace(/\s/g,'_')}`).value.trim(); if (!val && f.required) { this.notify(`"${f.name}" обязательно`, true); return false; } item.values[f.name] = val; } this.saveData(); this.render(); this.notify('✅ Обновлено'); return true; }); }
       buildDictFieldInput(f, dict, item) { const cur = item ? (item.values[f.name]||'') : ''; if (f.type === 'dictionary') { let opts; if (f.refDictId === 'self') opts = this.data.dictionaries.filter(d => d.id !== dict.id).map(d => `<option value="${d.id}" ${cur===d.id?'selected':''}>${d.name}</option>`).join(''); else { const refDict = this.getDictionary(f.refDictId); opts = refDict ? `<option value="">Выберите...</option>` + refDict.items.map(i => `<option value="${i.id}" ${cur===i.id?'selected':''}>${this.getItemLabel(i, refDict)}</option>`).join('') : `<option value="">—</option>`; } return `<div class="form-group"><label>${f.name}${f.required ? ' *' : ''}</label><select id="val_${f.name.replace(/\s/g,'_')}">${opts}</select></div>`; } const note = (dict.id === 'objects' && f.name === 'Код') ? '<div class="integration-note">Для интеграций</div>' : ''; return `<div class="form-group"><label>${f.name}${f.required ? ' *' : ''}</label><input type="${f.type}" id="val_${f.name.replace(/\s/g,'_')}" value="${cur}">${note}</div>`; }
       deleteDictItem(did, iid) { if(!confirm('Удалить?')) return; this.getDictionary(did).items = this.getDictionary(did).items.filter(i=>i.id!==iid); this.saveData(); this.render(); this.notify('🗑️ Удалён'); }
