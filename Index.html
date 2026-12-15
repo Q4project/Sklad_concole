@@ -953,12 +953,14 @@
         else {
           const itemsHtml = dict.items.map(item => { const label = this.getItemLabel(item, dict) || item.values[dict.fields[1]?.name] || '—'; const code = item.values[dict.fields[0]?.name] || ''; const isObjects = dict.id === 'objects'; const clientField = dict.fields.find(f => f.name === 'Клиент'); const clientName = clientField ? this.getDictFieldValue(item, clientField) : ''; const officeField = dict.fields.find(f => f.name === 'Офис'); const officeName = officeField ? this.getDictFieldValue(item, officeField) : ''; return `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${label} ${isObjects && item.values['Префикс'] ? `<span class="prefix-badge">${item.values['Префикс']}</span>` : ''}</div><div class="settings-item-meta">Код: <span class="code-badge">${code}</span>${isObjects ? ' <span class="integration-note">(интеграции)</span>' : ''}${clientName ? ` · <span class="owner-badge">${clientName}</span>` : ''}${officeName ? ` · <span class="owner-badge">${officeName}</span>` : ''}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn" onclick="window.app.editDictItem('${dict.id}', '${item.id}')">✏️</button><button class="icon-btn danger" onclick="window.app.deleteDictItem('${dict.id}', '${item.id}')">🗑️</button>` : ''}</div></div>`; }).join('');
           subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Элементы: ${dict.name}</div>
-            <div style="display:flex; gap:8px; margin-bottom: 16px; flex-wrap: wrap;">
-              ${canEdit ? `<button class="add-btn" onclick="window.app.addDictItem('${dict.id}')">+ Элемент</button>` : ''}
-              ${canEdit ? `<button class="add-btn" onclick="window.app.openBulkUpload('${dict.id}')" style="background:#10b981;">📥 Загрузить списком (XLSX)</button>` : ''}
-            </div>
-            ${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}
-          </div>`;
+  <div style="display:flex; gap:8px; margin-bottom: 16px; flex-wrap: wrap;">
+    ${canEdit ? `<button class="add-btn" onclick="window.app.addDictItem('${dict.id}')">+ Элемент</button>` : ''}
+    ${canEdit ? `<button class="add-btn" onclick="window.app.openBulkUpload('${dict.id}')" style="background:#10b981;">📥 Загрузить списком (XLSX)</button>` : ''}
+  </div>
+  <div style="display:flex; flex-direction:column;">
+    ${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}
+  </div>
+</div>`;
         }
         return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">📚 ${dict.name}</div><button class="back-btn" onclick="window.app.editingDictionary=null; window.app.render()">← Назад</button></div><div class="sub-tabs"><button class="sub-tab ${this.dictSubTab === 'items' ? 'active' : ''}" onclick="window.app.dictSubTab='items'; window.app.render()">Элементы (${dict.items.length})</button><button class="sub-tab ${this.dictSubTab === 'fields' ? 'active' : ''}" onclick="window.app.dictSubTab='fields'; window.app.render()">Поля (${dict.fields.length})</button></div>${subContent}</div>`;
       }
