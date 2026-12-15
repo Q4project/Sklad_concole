@@ -195,6 +195,7 @@
     <div class="logo" onclick="app.goHome()">SKLAD</div>
     <div class="header-actions">
       <button class="header-btn" id="btn-docs" onclick="app.showDocuments()">📋 Документы</button>
+      <button class="header-btn" id="btn-dicts" onclick="app.showDictionaries()">📚 Справочники</button>
       <button class="header-btn" id="btn-settings" onclick="app.showSettings()">⚙️ Настройки</button>
     </div>
   </header>
@@ -627,9 +628,15 @@
       }
 
       showDocuments() {
-        this.currentView = 'documents';
-        this.docsTab = 'documents';
-        this.render();
+      this.currentView = 'documents';
+      this.render();
+      }
+
+      showDictionaries() {
+      this.currentView = 'dictionaries';
+      this.editingDictionary = null;
+      this.dictSubTab = 'items';
+      this.render();
       }
 
       switchSettingsTab(tab) { this.settingsTab = tab; this.editingBlock = null; this.editingOperation = null; this.editingDictionary = null; this.dictSubTab = 'items'; this.render(); }
@@ -637,8 +644,10 @@
 
       updateHeaderButtons() {
         const btnDocs = document.getElementById('btn-docs');
+        const btnDicts = document.getElementById('btn-dicts');
         const btnSettings = document.getElementById('btn-settings');
         if (btnDocs) btnDocs.classList.toggle('active', this.currentView === 'documents');
+        if (btnDicts) btnDicts.classList.toggle('active', this.currentView === 'dictionaries');
         if (btnSettings) btnSettings.classList.toggle('active', this.currentView === 'settings');
       }
 
@@ -651,7 +660,7 @@
 
       renderSidebar() {
         const sidebar = document.getElementById('sidebar');
-        if (this.currentView === 'settings' || this.currentView === 'documents') {
+        if (this.currentView === 'settings' || this.currentView === 'documents' || this.currentView === 'dictionaries') {
           sidebar.innerHTML = `<div class="sidebar-title">Навигация</div><div class="block-item" onclick="app.goHome()"><span class="block-name">← К блокам склада</span></div>`;
           return;
         }
@@ -670,6 +679,7 @@
         else if (this.currentView === 'form') this.renderForm(content);
         else if (this.currentView === 'settings') this.renderSettings(content);
         else if (this.currentView === 'documents') this.renderDocuments(content);
+        else if (this.currentView === 'dictionaries') this.renderDictionariesView(content);
       }
 
       renderOperations(content) {
@@ -1020,14 +1030,12 @@
 
       // === ДОКУМЕНТЫ ===
       renderDocuments(content) {
-        let panelHtml = '';
-        if (this.docsTab === 'documents') panelHtml = this.renderDocsList();
-        else if (this.docsTab === 'dictionaries') panelHtml = this.renderDictionariesSettings();
-        content.innerHTML = `<div class="docs-container"><h1 class="page-title">Документы</h1><p class="page-subtitle">Журнал операций и справочники системы</p><div class="tabs-nav">
-          <button class="tab ${this.docsTab === 'documents' ? 'active' : ''}" onclick="app.switchDocsTab('documents')">📄 Журнал документов</button>
-          <button class="tab ${this.docsTab === 'dictionaries' ? 'active' : ''}" onclick="app.switchDocsTab('dictionaries')">📚 Справочники</button>
-        </div>${panelHtml}</div>`;
+        content.innerHTML = `<div class="docs-container"><h1 class="page-title">Документы</h1><p class="page-subtitle">Журнал операций</p>${this.renderDocsList()}</div>`;
       }
+
+      renderDictionariesView(content) {
+        content.innerHTML = `<div class="docs-container"><h1 class="page-title">Справочники</h1><p class="page-subtitle">Справочники системы</p>${this.renderDictionariesSettings()}</div>`;
+    }
 
       renderDocsList() {
         const docs = this.getFilteredDocs();
