@@ -428,11 +428,16 @@
       }
 
       getItemLabel(item, dict) {
-        const nameField = dict.fields.find(f => f.name === 'Название' || f.name === 'ФИО');
-        if (nameField) return item.values[nameField.name];
-        if (dict.fields.length > 1) return item.values[dict.fields[1].name];
-        return item.values[dict.fields[0].name];
-      }
+  const nameField = dict.fields.find(f => 
+    f.name === 'Название' || 
+    f.name === 'Наименование' || 
+    f.name === 'ФИО' ||
+    f.name === 'Имя'
+  );
+  if (nameField) return item.values[nameField.name];
+  if (dict.fields.length > 1) return item.values[dict.fields[1].name];
+  return item.values[dict.fields[0].name];
+}
 
       calculateStock() {
         const stock = {};
@@ -849,7 +854,7 @@
         }
         const dict = this.getDictionary(this.editingDictionary); const canEdit = this.hasPermission('dictionaries_edit'); let subContent = '';
         if (this.dictSubTab === 'fields') { const fieldsHtml = dict.fields.map((f, idx) => `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${f.name} ${f.required ? '<span style="color:#dc2626;">*</span>' : ''}</div><div class="settings-item-meta">Тип: ${f.type === 'dictionary' ? `🔗 ${this.getDictionaryName(f.refDictId)}` : f.type}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn danger" onclick="window.app.deleteDictField('${dict.id}', ${idx})">🗑️</button>` : ''}</div></div>`).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Поля "${dict.name}"</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictField(\''+dict.id+'\')">+ Поле</button>' : ''}</div>${fieldsHtml}</div>`; }
-        else { const itemsHtml = dict.items.map(item => { const label = this.getItemLabel(item, dict) || '—'; const code = item.values[dict.fields[0]?.name] || ''; const isObjects = dict.id === 'objects'; const clientField = dict.fields.find(f => f.name === 'Клиент'); const clientName = clientField ? this.getDictFieldValue(item, clientField) : ''; return `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${label} ${isObjects && item.values['Префикс'] ? `<span class="prefix-badge">${item.values['Префикс']}</span>` : ''}</div><div class="settings-item-meta">Код: <span class="code-badge">${code}</span>${isObjects ? ' <span class="integration-note">(интеграции)</span>' : ''}${clientName ? ` · <span class="owner-badge">${clientName}</span>` : ''}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn" onclick="window.app.editDictItem('${dict.id}', '${item.id}')">✏️</button><button class="icon-btn danger" onclick="window.app.deleteDictItem('${dict.id}', '${item.id}')">🗑️</button>` : ''}</div></div>`; }).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Элементы: ${dict.name}</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictItem(\''+dict.id+'\')">+ Элемент</button>' : ''}</div>${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}</div>`; }
+        else { const itemsHtml = dict.items.map(item => { const label = this.getItemLabel(item, dict) || item.values[dict.fields[1]?.name] || '—'; const code = item.values[dict.fields[0]?.name] || ''; const isObjects = dict.id === 'objects'; const clientField = dict.fields.find(f => f.name === 'Клиент'); const clientName = clientField ? this.getDictFieldValue(item, clientField) : ''; return `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${label} ${isObjects && item.values['Префикс'] ? `<span class="prefix-badge">${item.values['Префикс']}</span>` : ''}</div><div class="settings-item-meta">Код: <span class="code-badge">${code}</span>${isObjects ? ' <span class="integration-note">(интеграции)</span>' : ''}${clientName ? ` · <span class="owner-badge">${clientName}</span>` : ''}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn" onclick="window.app.editDictItem('${dict.id}', '${item.id}')">✏️</button><button class="icon-btn danger" onclick="window.app.deleteDictItem('${dict.id}', '${item.id}')">🗑️</button>` : ''}</div></div>`; }).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Элементы: ${dict.name}</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictItem(\''+dict.id+'\')">+ Элемент</button>' : ''}</div>${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}</div>`; }
         return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">📚 ${dict.name}</div><button class="back-btn" onclick="window.app.editingDictionary=null; window.app.render()">← Назад</button></div><div class="sub-tabs"><button class="sub-tab ${this.dictSubTab === 'items' ? 'active' : ''}" onclick="window.app.dictSubTab='items'; window.app.render()">Элементы (${dict.items.length})</button><button class="sub-tab ${this.dictSubTab === 'fields' ? 'active' : ''}" onclick="window.app.dictSubTab='fields'; window.app.render()">Поля (${dict.fields.length})</button></div>${subContent}</div>`;
       }
 
