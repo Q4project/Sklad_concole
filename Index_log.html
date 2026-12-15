@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKLAD - Система управления складом</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+    .header { background: white; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 22px; font-weight: 700; letter-spacing: 1px; cursor: pointer; color: #1e293b; }
+    .header-actions { display: flex; gap: 12px; align-items: center; }
+    .header-btn { border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; background: #f1f5f9; color: #475569; }
+    .header-btn:hover { background: #e2e8f0; }
+    .header-btn.active { background: #3b82f6; color: white; }
+    .user-info { display: flex; align-items: center; gap: 12px; padding-left: 12px; border-left: 1px solid #e2e8f0; }
+    .user-name { font-size: 14px; font-weight: 500; color: #475569; }
+    .user-role { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+    .logout-btn { background: #fee2e2; color: #dc2626; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+    .logout-btn:hover { background: #fecaca; }
+    .layout { display: flex; flex: 1; min-height: 0; }
+    .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 24px 16px; overflow-y: auto; }
+    .sidebar-title { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; padding: 0 12px; margin-bottom: 12px; }
+    .block-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; margin-bottom: 4px; }
+    .block-item:hover { background: #f8fafc; }
+    .block-item.active { background: #fff1f0; }
+    .block-name { font-size: 15px; font-weight: 500; color: #1e293b; }
+    .block-item.active .block-name { color: #dc2626; }
+    .block-count { background: #f1f5f9; color: #64748b; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+    .block-item.active .block-count { background: #fee2e2; color: #dc2626; }
+    .content { flex: 1; padding: 32px; overflow-y: auto; }
+    .page-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .page-subtitle { color: #64748b; margin-bottom: 32px; font-size: 15px; }
+    .operations-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
+    .operations-title { font-size: 18px; font-weight: 600; }
+    .operations-count { background: #f1f5f9; padding: 6px 14px; border-radius: 20px; font-size: 13px; color: #64748b; }
+    .operations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .operation-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; cursor: pointer; transition: all 0.2s; position: relative; }
+    .operation-card:hover { border-color: #3b82f6; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1); transform: translateY(-2px); }
+    .operation-icon { width: 44px; height: 44px; background: #fff1f0; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; }
+    .operation-card h3 { font-size: 16px; margin-bottom: 6px; color: #1e293b; }
+    .help-btn { position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; border-radius: 50%; background: #f1f5f9; color: #64748b; border: none; cursor: pointer; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .help-btn:hover { background: #3b82f6; color: white; transform: scale(1.1); }
+    .empty-state { text-align: center; padding: 64px 24px; color: #94a3b8; }
+    .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+    .form-container { background: white; border-radius: 12px; padding: 32px; max-width: 900px; }
+    .form-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
+    .form-title { font-size: 22px; font-weight: 700; }
+    .back-btn { background: #f1f5f9; color: #475569; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+    .back-btn:hover { background: #e2e8f0; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #475569; font-size: 14px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 15px; font-family: inherit; transition: all 0.2s; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+    .submit-btn { background: #3b82f6; color: white; border: none; padding: 12px 32px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 500; transition: all 0.2s; margin-top: 8px; }
+    .submit-btn:hover { background: #2563eb; }
+    .submit-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .settings-container, .docs-container { max-width: 1100px; }
+    .tabs-nav { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+    .tab { background: none; border: none; padding: 12px 20px; cursor: pointer; font-size: 14px; font-weight: 500; color: #64748b; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+    .tab:hover { color: #1e293b; }
+    .tab.active { color: #3b82f6; border-bottom-color: #3b82f6; }
+    .settings-section { background: white; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+    .settings-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .settings-section-title { font-size: 16px; font-weight: 600; }
+    .add-btn { background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+    .add-btn:hover { background: #2563eb; }
+    .settings-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
+    .settings-item:hover { background: #f1f5f9; }
+    .settings-item-info { flex: 1; }
+    .settings-item-name { font-weight: 500; margin-bottom: 2px; }
+    .settings-item-meta { font-size: 12px; color: #94a3b8; }
+    .settings-item-actions { display: flex; gap: 8px; }
+    .icon-btn { background: white; border: 1px solid #e2e8f0; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+    .icon-btn:hover { background: #f1f5f9; }
+    .icon-btn.danger:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: white; border-radius: 12px; padding: 32px; max-width: 640px; width: 90%; max-height: 90vh; overflow-y: auto; }
+    .modal.wide { max-width: 900px; }
+    .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; }
+    .cancel-btn { background: #f1f5f9; color: #475569; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    .cancel-btn:hover { background: #e2e8f0; }
+    .notification { position: fixed; top: 80px; right: 32px; background: #10b981; color: white; padding: 14px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: none; z-index: 1001; animation: slideIn 0.3s; }
+    .notification.show { display: block; }
+    .notification.error { background: #ef4444; }
+    @keyframes slideIn { from { transform: translateX(400px); } to { transform: translateX(0); } }
+    .field-type-badge { display: inline-block; background: #e0e7ff; color: #4338ca; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-left: 8px; }
+    .help-content { background: #f8fafc; padding: 20px; border-radius: 8px; line-height: 1.6; color: #475569; white-space: pre-wrap; }
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 16px; background: #f8fafc; padding: 4px; border-radius: 8px; }
+    .sub-tab { flex: 1; background: none; border: none; padding: 8px 16px; cursor: pointer; font-size: 13px; font-weight: 500; color: #64748b; border-radius: 6px; transition: all 0.2s; }
+    .sub-tab.active { background: white; color: #1e293b; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .scanner-row { display: flex; gap: 12px; align-items: center; }
+    .scanner-row input { flex: 1; font-family: 'Courier New', monospace; font-size: 16px; }
+    .scanner-row .action-btn { background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .scanner-row .action-btn:hover { background: #2563eb; }
+    .scanner-row .action-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .scanner-result { margin-top: 16px; padding: 16px; background: #f0fdf4; border: 1px solid #10b981; border-radius: 8px; display: flex; align-items: center; gap: 16px; }
+    .scanner-result-icon { width: 48px; height: 48px; background: #dbeafe; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .scanner-result-info { flex: 1; }
+    .scanner-result-type { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; }
+    .scanner-result-name { font-size: 16px; font-weight: 600; color: #1e293b; margin-top: 2px; }
+    .scanner-result-meta { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .scanner-error { margin-top: 8px; color: #dc2626; font-size: 13px; font-weight: 500; }
+    .prefix-badge { display: inline-block; background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'Courier New', monospace; font-weight: 700; margin-left: 6px; }
+    .code-badge { display: inline-block; background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'Courier New', monospace; }
+    .integration-note { font-size: 11px; color: #94a3b8; font-style: italic; margin-top: 4px; }
+    .owner-badge { display: inline-block; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; }
+    .work-area { background: white; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
+    .work-area-controls { display: flex; gap: 12px; align-items: center; padding: 16px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+    .work-area-controls input { flex: 1; font-family: 'Courier New', monospace; font-size: 16px; }
+    .work-area-controls .action-btn { background: #3b82f6; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .work-area-controls .action-btn:hover { background: #2563eb; }
+    .work-area-controls .action-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .work-area-empty { padding: 40px; text-align: center; color: #94a3b8; font-size: 14px; }
+    .work-area-table { width: 100%; border-collapse: collapse; }
+    .work-area-table th { background: #f8fafc; padding: 10px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; }
+    .work-area-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .work-area-table tr:last-child td { border-bottom: none; }
+    .work-area-table .remove-row { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 16px; padding: 4px 8px; border-radius: 4px; }
+    .work-area-table .remove-row:hover { background: #fee2e2; color: #dc2626; }
+    .form-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid #e2e8f0; margin-top: 20px; }
+    .footer-summary { font-size: 14px; color: #64748b; }
+    .footer-summary strong { color: #1e293b; font-size: 16px; }
+    .finish-btn { background: #10b981; color: white; border: none; padding: 14px 32px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; transition: all 0.2s; }
+    .finish-btn:hover { background: #059669; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+    .finish-btn:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; box-shadow: none; }
+    .docs-filters { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
+    .docs-filters .form-group { margin-bottom: 0; flex: 1; min-width: 150px; }
+    .docs-filters .form-group label { font-size: 12px; }
+    .docs-filters .form-group input, .docs-filters .form-group select { padding: 8px 12px; font-size: 14px; }
+    .docs-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; }
+    .docs-table th { background: #f8fafc; padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e2e8f0; }
+    .docs-table td { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .docs-table tr:last-child td { border-bottom: none; }
+    .docs-table tr:hover td { background: #f8fafc; }
+    .doc-type-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .doc-type-PR { background: #dbeafe; color: #1e40af; }
+    .doc-type-PM { background: #fef3c7; color: #92400e; }
+    .doc-type-PD { background: #fce7f3; color: #9d174d; }
+    .doc-number { font-family: 'Courier New', monospace; font-weight: 600; color: #1e293b; }
+    .docs-actions { display: flex; gap: 8px; }
+    .export-btn { background: #10b981; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+    .export-btn:hover { background: #059669; }
+    .picker-search { margin-bottom: 16px; }
+    .picker-list { max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .picker-item { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.15s; }
+    .picker-item:last-child { border-bottom: none; }
+    .picker-item:hover { background: #eff6ff; }
+    .picker-item-name { font-weight: 500; color: #1e293b; }
+    .picker-item-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .picker-empty { padding: 32px; text-align: center; color: #94a3b8; }
+    .doc-view-header { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 16px; }
+    .doc-view-field label { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; }
+    .doc-view-field div { font-size: 15px; font-weight: 500; color: #1e293b; margin-top: 4px; }
+    .doc-view-section-title { font-size: 14px; font-weight: 600; color: #475569; margin: 16px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .doc-view-table { width: 100%; border-collapse: collapse; }
+    .doc-view-table th { background: #f8fafc; padding: 8px 12px; text-align: left; font-size: 12px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0; }
+    .doc-view-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    .modal-section { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; }
+    .modal-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .modal-section-title { font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .modal-section-title::before { content: ''; display: inline-block; width: 4px; height: 14px; background: #3b82f6; border-radius: 2px; }
+    .modes-check { display: flex; flex-direction: column; gap: 10px; background: #f8fafc; padding: 14px; border-radius: 8px; }
+    .modes-check label { display: flex; align-items: center; gap: 10px; font-weight: 500; color: #1e293b; cursor: pointer; font-size: 14px; padding: 4px 0; }
+    .modes-check input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
+    .workbook-tabs { background: white; border-top: 1px solid #e2e8f0; padding: 0 16px; display: flex; align-items: stretch; min-height: 44px; position: sticky; bottom: 0; z-index: 50; overflow-x: auto; }
+    .workbook-tab { display: flex; align-items: center; gap: 8px; padding: 0 16px; cursor: pointer; font-size: 13px; font-weight: 500; color: #64748b; border-right: 1px solid #e2e8f0; border-top: 3px solid transparent; transition: all 0.15s; white-space: nowrap; }
+    .workbook-tab:hover { background: #f8fafc; color: #1e293b; }
+    .workbook-tab.active { background: #eff6ff; color: #1e40af; border-top-color: #3b82f6; }
+    .workbook-tab.collapsed { opacity: 0.7; }
+    .workbook-tab .tab-icon { font-size: 15px; }
+    .workbook-tab .tab-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+    .workbook-tab .tab-unsaved { width: 8px; height: 8px; background: #f59e0b; border-radius: 50%; display: inline-block; margin-left: 4px; }
+    .workbook-tab .tab-controls { display: flex; gap: 4px; margin-left: 8px; }
+    .workbook-tab .tab-ctrl-btn { background: none; border: none; cursor: pointer; color: #94a3b8; font-size: 13px; padding: 2px 6px; border-radius: 4px; line-height: 1; }
+    .workbook-tab .tab-ctrl-btn:hover { background: #e2e8f0; color: #1e293b; }
+    .workbook-tab .tab-ctrl-btn.close:hover { background: #fee2e2; color: #dc2626; }
+    .workbook-tabs-empty { padding: 12px 16px; color: #94a3b8; font-size: 13px; font-style: italic; }
+
+    /* СТРАНИЦА ЛОГИНА */
+    .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .login-card { background: white; border-radius: 16px; padding: 48px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .login-logo { font-size: 32px; font-weight: 700; letter-spacing: 2px; text-align: center; margin-bottom: 8px; color: #1e293b; }
+    .login-subtitle { text-align: center; color: #64748b; margin-bottom: 32px; font-size: 14px; }
+    .login-card .form-group { margin-bottom: 16px; }
+    .login-card .submit-btn { width: 100%; margin-top: 8px; padding: 14px; font-size: 16px; }
+    .login-error { background: #fee2e2; color: #dc2626; padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; display: none; }
+    .login-error.show { display: block; }
+
+    /* ДАШБОРД */
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .dash-card { background: white; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0; }
+    .dash-card-label { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .dash-card-value { font-size: 32px; font-weight: 700; color: #1e293b; }
+    .dash-card-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .chart-container { background: white; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0; }
+    .chart-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+    .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 200px; padding-top: 20px; }
+    .chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .chart-bar { width: 100%; background: linear-gradient(to top, #3b82f6, #60a5fa); border-radius: 4px 4px 0 0; min-height: 4px; transition: all 0.3s; position: relative; }
+    .chart-bar:hover { opacity: 0.8; }
+    .chart-bar-value { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: #1e293b; }
+    .chart-bar-label { font-size: 11px; color: #64748b; text-align: center; }
+
+    /* РЕГИСТРЫ */
+    .stock-positive { color: #166534; font-weight: 600; }
+    .stock-zero { color: #94a3b8; }
+    .stock-negative { color: #dc2626; font-weight: 600; }
+
+    /* ПРАВА ПОЛЬЗОВАТЕЛЯ */
+    .permissions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .perm-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8fafc; border-radius: 6px; }
+    .perm-item label { font-size: 13px; color: #1e293b; cursor: pointer; flex: 1; }
+    .perm-item input { width: 18px; height: 18px; cursor: pointer; }
+    .admin-badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <div class="notification" id="notification"></div>
+
+  <script>
+    // === УТИЛИТЫ ===
+    async function hashPassword(password) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(password);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const OBJECT_TYPES_DEFAULT = [
+      { code: 'courier', name: 'Курьер', prefix: '#K#', dictId: 'couriers' },
+      { code: 'cargo', name: 'Груз', prefix: '#GM#', dictId: 'cargos' },
+      { code: 'office', name: 'Офис', prefix: '#OFS#', dictId: 'offices' },
+      { code: 'warehouse', name: 'Склад', prefix: '#WH#', dictId: 'warehouses' },
+      { code: 'user', name: 'Пользователь', prefix: '#USER#', dictId: 'users' },
+      { code: 'client', name: 'Клиент', prefix: '#CL#', dictId: 'clients' }
+    ];
+
+    const OP_DOC_MAP = {
+      'receiving': { prefix: 'PR', name: 'Поступление' },
+      'movement': { prefix: 'PM', name: 'Перемещение' },
+      'shipping': { prefix: 'PD', name: 'Списание' }
+    };
+
+    const MAX_TABS = 5;
+    const DRAFT_LIFETIME_DAYS = 7;
+    const UNKNOWN_CLIENT_ID = 'client_unknown';
+
+    // Права по умолчанию для обычного пользователя
+    const DEFAULT_USER_PERMISSIONS = {
+      blocks_view: true,
+      operations_view: true,
+      operations_create: true,
+      documents_view: true,
+      documents_delete: false,
+      dictionaries_view: true,
+      dictionaries_edit: false,
+      registers_view: true,
+      dashboard_view: true,
+      settings_view: false,
+      users_manage: false
+    };
+
+    const PERMISSION_LABELS = {
+      blocks_view: '📦 Видеть блоки склада',
+      operations_view: '📋 Видеть операции',
+      operations_create: '➕ Создавать документы (открывать формы)',
+      documents_view: '📄 Видеть журнал документов',
+      documents_delete: '🗑️ Удалять документы',
+      dictionaries_view: '📚 Видеть справочники',
+      dictionaries_edit: '✏️ Редактировать справочники',
+      registers_view: '📊 Видеть регистры (остатки)',
+      dashboard_view: '📈 Видеть дашборд',
+      settings_view: '⚙️ Видеть настройки',
+      users_manage: '👥 Управлять пользователями и правами'
+    };
+
+    const DEFAULT_DATA = {
+      users: [],
+      blocks: [
+        {
+          id: 'main', name: 'Основной склад',
+          operations: [
+            { id: 'receiving', name: 'Прием на склад', icon: '📥', docType: 'PR', help: 'Приёмка товаров.\n\n1. Укажите источник (скан или выбор)\n2. Добавьте грузы\n3. Нажмите "Завершить"', fields: [
+                { name: 'Источник поступления', type: 'scanner', modes: ['scan','select'], dictionaryId: 'couriers', required: true },
+                { name: 'Грузы', type: 'scannerItems', modes: ['scan','select'], dictionaryId: 'cargos', required: true }
+              ]},
+            { id: 'movement', name: 'Перемещение на склад', icon: '📦', docType: 'PM', help: 'Перемещение между зонами склада.', fields: [
+                { name: 'Откуда', type: 'select', modes: ['manual'], options: ['Зона приёмки', 'Зона A', 'Зона B'], required: true },
+                { name: 'Куда', type: 'select', modes: ['manual'], options: ['Зона A', 'Зона B', 'Зона отгрузки'], required: true },
+                { name: 'Артикул', type: 'text', modes: ['manual'], required: true },
+                { name: 'Количество', type: 'number', modes: ['manual'], required: true }
+              ]},
+            { id: 'shipping', name: 'Выдача на доставку', icon: '🚚', docType: 'PD', help: 'Передача заказов в доставку.', fields: [
+                { name: 'Номер заказа', type: 'text', modes: ['manual'], required: true },
+                { name: 'Получатель', type: 'text', modes: ['manual'], required: true },
+                { name: 'Адрес', type: 'text', modes: ['manual'], required: true },
+                { name: 'Транспортная компания', type: 'select', modes: ['manual'], options: ['СДЭК', 'Почта России'], required: true }
+              ]}
+          ]
+        },
+        { id: 'software', name: 'Склад ПО', operations: [] },
+        { id: 'goods', name: 'Склад товаров', operations: [] },
+        { id: 'storage', name: 'Склад хранения', operations: [] }
+      ],
+      dictionaries: [
+        { id: 'objects', name: 'Объекты', fields: [
+          {name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}, {name: 'Префикс', type: 'text'},
+          {name: 'Связанный справочник', type: 'dictionary', refDictId: 'self'}
+        ], items: OBJECT_TYPES_DEFAULT.map(t => ({ id: 'obj_' + t.code, values: { 'Код': t.code, 'Название': t.name, 'Префикс': t.prefix, 'Связанный справочник': t.dictId } }))},
+        { id: 'cargos', name: 'Грузы', fields: [
+          {name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}, {name: 'Вес (кг)', type: 'number'},
+          {name: 'Клиент', type: 'dictionary', refDictId: 'clients', required: true}
+        ], items: [] },
+        { id: 'offices', name: 'Офисы', fields: [{name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}, {name: 'Адрес', type: 'text'}], items: [] },
+        { id: 'warehouses', name: 'Склады', fields: [{name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}], items: [] },
+        { id: 'couriers', name: 'Курьеры', fields: [{name: 'Код', type: 'text'}, {name: 'ФИО', type: 'text'}, {name: 'Телефон', type: 'text'}], items: [] },
+        { id: 'users', name: 'Пользователи', fields: [{name: 'Код', type: 'text'}, {name: 'ФИО', type: 'text'}, {name: 'Должность', type: 'text'}], items: [] },
+        { id: 'clients', name: 'Клиенты', fields: [{name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}], items: [
+          { id: UNKNOWN_CLIENT_ID, values: { 'Код': 'UNKNOWN', 'Название': 'Неизвестный клиент' } }
+        ]}
+      ],
+      documents: [],
+      docCounters: { PR: 0, PM: 0, PD: 0 },
+      tabs: [],
+      activeTabId: null
+    };
+
+    class App {
+      constructor() {
+        this.currentUser = null;
+        this.currentBlock = null;
+        this.currentView = 'login';
+        this.settingsTab = 'blocks';
+        this.docsTab = 'documents';
+        this.editingBlock = null;
+        this.editingOperation = null;
+        this.editingDictionary = null;
+        this.editingUser = null;
+        this.dictSubTab = 'items';
+        this.docsFilters = { dateFrom: '', dateTo: '', type: '', search: '' };
+        this.stockFilters = { client: '', block: '', search: '' };
+        this._saveDebounce = null;
+        this._pickerRender = null;
+        this._pickerDictId = null;
+        this._pickerTarget = null;
+        this._loginError = '';
+        this.data = null;
+      }
+
+      async init() {
+        this.data = await this.loadData();
+        // Восстанавливаем сессию
+        const sessionStr = localStorage.getItem('sklad2_session');
+        if (sessionStr) {
+          try {
+            const session = JSON.parse(sessionStr);
+            const user = this.data.users.find(u => u.id === session.userId);
+            if (user) {
+              this.currentUser = user;
+              this.currentBlock = this.data.blocks[0]?.id || null;
+              this.currentView = 'blocks';
+            }
+          } catch(e) {}
+        }
+        this.render();
+      }
+
+      async loadData() {
+        const saved = localStorage.getItem('sklad2_data_v6');
+        if (saved) {
+          try { const data = JSON.parse(saved); await this.migrateData(data); return data; } catch(e) {}
+        }
+        // Первый запуск — создаём дефолтных пользователей
+        const data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        data.users = [
+          { id: 'admin', login: 'admin', passwordHash: await hashPassword('admin123'), name: 'Администратор', role: 'admin', permissions: { all: true } },
+          { id: 'user1', login: 'user', passwordHash: await hashPassword('user123'), name: 'Оператор', role: 'user', permissions: { ...DEFAULT_USER_PERMISSIONS } }
+        ];
+        return data;
+      }
+
+      async migrateData(data) {
+        // Миграция v5 → v6: добавляем пользователей
+        if (!data.users || data.users.length === 0) {
+          data.users = [
+            { id: 'admin', login: 'admin', passwordHash: await hashPassword('admin123'), name: 'Администратор', role: 'admin', permissions: { all: true } },
+            { id: 'user1', login: 'user', passwordHash: await hashPassword('user123'), name: 'Оператор', role: 'user', permissions: { ...DEFAULT_USER_PERMISSIONS } }
+          ];
+        }
+        // Миграция справочников
+        if (!data.dictionaries.find(d => d.id === 'clients')) {
+          data.dictionaries.push(JSON.parse(JSON.stringify(DEFAULT_DATA.dictionaries.find(d => d.id === 'clients'))));
+        }
+        const clientsDict = data.dictionaries.find(d => d.id === 'clients');
+        if (clientsDict && !clientsDict.items.find(i => i.id === UNKNOWN_CLIENT_ID)) {
+          clientsDict.items.unshift({ id: UNKNOWN_CLIENT_ID, values: { 'Код': 'UNKNOWN', 'Название': 'Неизвестный клиент' } });
+        }
+        const cargosDict = data.dictionaries.find(d => d.id === 'cargos');
+        if (cargosDict) {
+          if (!cargosDict.fields.find(f => f.name === 'Клиент')) {
+            cargosDict.fields.push({ name: 'Клиент', type: 'dictionary', refDictId: 'clients', required: true });
+          }
+          cargosDict.items.forEach(item => { if (!item.values['Клиент']) item.values['Клиент'] = UNKNOWN_CLIENT_ID; });
+        }
+        const objectsDict = data.dictionaries.find(d => d.id === 'objects');
+        if (objectsDict) {
+          if (!objectsDict.fields.find(f => f.name === 'Связанный справочник')) {
+            objectsDict.fields.push({name:'Связанный справочник', type:'dictionary', refDictId: 'self'});
+          } else {
+            objectsDict.fields.find(f => f.name === 'Связанный справочник').refDictId = 'self';
+          }
+          if (!objectsDict.items || objectsDict.items.length === 0) {
+            objectsDict.items = OBJECT_TYPES_DEFAULT.map(t => ({ id: 'obj_' + t.code, values: { 'Код': t.code, 'Название': t.name, 'Префикс': t.prefix, 'Связанный справочник': t.dictId } }));
+          }
+        }
+        const mainBlock = data.blocks.find(b => b.id === 'main');
+        if (mainBlock) {
+          const receiving = mainBlock.operations.find(o => o.id === 'receiving');
+          if (receiving) {
+            if (!receiving.docType) receiving.docType = 'PR';
+            const src = receiving.fields.find(f => f.type === 'scanner');
+            if (src) { src.modes = ['scan','select']; src.dictionaryId = 'couriers'; }
+            const items = receiving.fields.find(f => f.type === 'scannerItems');
+            if (items) { items.modes = ['scan','select']; items.dictionaryId = 'cargos'; }
+          }
+        }
+        data.blocks.forEach(b => b.operations.forEach(o => {
+          if (!o.docType) o.docType = 'PR';
+          o.fields.forEach(f => {
+            if (!f.modes) {
+              if (f.type === 'scanner') f.modes = ['scan'];
+              else if (f.type === 'scannerItems') f.modes = ['scan'];
+              else if (f.source === 'dictionary') f.modes = ['select'];
+              else f.modes = ['manual'];
+            }
+          });
+        }));
+        if (!data.documents) data.documents = [];
+        if (!data.docCounters) data.docCounters = { PR: 0, PM: 0, PD: 0 };
+        ['PR','PM','PD'].forEach(p => { if (data.docCounters[p] === undefined) data.docCounters[p] = 0; });
+        if (!data.tabs) data.tabs = [];
+        if (data.activeTabId === undefined) data.activeTabId = null;
+        this.cleanupExpiredDrafts(data);
+      }
+
+      cleanupExpiredDrafts(data) {
+        const now = Date.now();
+        const cutoff = now - DRAFT_LIFETIME_DAYS * 24 * 60 * 60 * 1000;
+        data.tabs = data.tabs.filter(t => t.updatedAt > cutoff);
+        if (data.activeTabId && !data.tabs.find(t => t.id === data.activeTabId)) {
+          data.activeTabId = data.tabs[0]?.id || null;
+        }
+      }
+
+      saveData() { localStorage.setItem('sklad2_data_v6', JSON.stringify(this.data)); }
+      scheduleSave() { clearTimeout(this._saveDebounce); this._saveDebounce = setTimeout(() => this.saveData(), 2000); }
+      generateId() { return 'id_' + Math.random().toString(36).substr(2, 9); }
+      getBlock(id) { return this.data.blocks.find(b => b.id === id); }
+      getOperation(blockId, opId) { return this.getBlock(blockId)?.operations.find(o => o.id === opId); }
+      getDictionary(id) { return this.data.dictionaries.find(d => d.id === id); }
+      getDictionaryName(id) { const d = this.getDictionary(id); return d ? d.name : id; }
+      getObjTypeByDictId(dictId) { const od = this.getDictionary('objects'); return od ? od.items.find(i => i.values['Связанный справочник'] === dictId) : null; }
+      isAdmin() { return this.currentUser && this.currentUser.role === 'admin'; }
+      hasPermission(perm) {
+        if (!this.currentUser) return false;
+        if (this.currentUser.role === 'admin') return true;
+        return this.currentUser.permissions[perm] === true;
+      }
+
+      getDictFieldValue(item, field) {
+        const val = item.values[field.name];
+        if (!val) return '';
+        if (field.refDictId === 'self') { const d = this.getDictionary(val); return d ? d.name : val; }
+        const refDict = this.getDictionary(field.refDictId);
+        if (refDict) { const refItem = refDict.items.find(i => i.id === val); if (refItem) return this.getItemLabel(refItem, refDict); }
+        return val;
+      }
+
+      generateDocNumber(prefix) {
+        this.data.docCounters[prefix] = (this.data.docCounters[prefix] || 0) + 1;
+        const year = new Date().getFullYear();
+        return `${prefix}-${year}-${String(this.data.docCounters[prefix]).padStart(4, '0')}`;
+      }
+
+      parseCode(input) {
+        const trimmed = input.trim();
+        const match = trimmed.match(/^#([^#]+)#(.+)$/);
+        if (!match) return { error: 'Неверный формат ШК' };
+        const prefix = '#' + match[1] + '#';
+        const code = match[2].trim();
+        const objectsDict = this.getDictionary('objects');
+        if (!objectsDict) return { error: 'Справочник "Объекты" не найден' };
+        const objType = objectsDict.items.find(i => i.values['Префикс'] === prefix);
+        if (!objType) return { error: `Префикс ${prefix} не зарегистрирован` };
+        const dict = this.getDictionary(objType.values['Связанный справочник']);
+        if (!dict) return { error: `Связанный справочник для "${objType.values['Название']}" не найден` };
+        const codeField = dict.fields[0]?.name;
+        const item = dict.items.find(i => i.values[codeField] === code);
+        if (!item) return { error: `${objType.values['Название']} с кодом "${code}" не найден` };
+        return { objType, dict, item, code };
+      }
+
+      getItemLabel(item, dict) {
+        const nameField = dict.fields.find(f => f.name === 'Название' || f.name === 'ФИО');
+        if (nameField) return item.values[nameField.name];
+        if (dict.fields.length > 1) return item.values[dict.fields[1].name];
+        return item.values[dict.fields[0].name];
+      }
+
+      // === ОСТАТКИ ===
+      calculateStock() {
+        const stock = {}; // key: cargoId+blockId -> { cargoId, blockId, client, qty }
+        this.data.documents.forEach(doc => {
+          if (doc.type === 'PR') {
+            doc.items.forEach(item => {
+              const key = `${item.code}_${doc.blockId}`;
+              if (!stock[key]) stock[key] = { code: item.code, name: item.name, owner: item.owner || '—', blockId: doc.blockId, blockName: doc.blockName, qty: 0 };
+              stock[key].qty += 1;
+            });
+          } else if (doc.type === 'PD') {
+            doc.items.forEach(item => {
+              const key = `${item.code}_${doc.blockId}`;
+              if (!stock[key]) stock[key] = { code: item.code, name: item.name, owner: item.owner || '—', blockId: doc.blockId, blockName: doc.blockName, qty: 0 };
+              stock[key].qty -= 1;
+            });
+          } else if (doc.type === 'PM') {
+            // Упрощённо: считаем перемещение как расход из "Откуда" и приход в "Куда"
+            // Но в текущей структуре PM не хранит откуда/куда по каждому грузу — пока пропускаем детализацию
+          }
+        });
+        return Object.values(stock);
+      }
+
+      // === АВТОРИЗАЦИЯ ===
+      async handleLogin(event) {
+        event.preventDefault();
+        const login = document.getElementById('login_input').value.trim();
+        const password = document.getElementById('password_input').value;
+        if (!login || !password) { this._loginError = 'Введите логин и пароль'; this.renderLogin(); return; }
+        const passwordHash = await hashPassword(password);
+        const user = this.data.users.find(u => u.login === login && u.passwordHash === passwordHash);
+        if (!user) { this._loginError = 'Неверный логин или пароль'; this.renderLogin(); return; }
+        this.currentUser = user;
+        this.currentBlock = this.data.blocks[0]?.id || null;
+        this.currentView = 'blocks';
+        localStorage.setItem('sklad2_session', JSON.stringify({ userId: user.id, loginTime: Date.now() }));
+        this._loginError = '';
+        this.render();
+      }
+
+      handleLogout() {
+        this.currentUser = null;
+        this.currentView = 'login';
+        localStorage.removeItem('sklad2_session');
+        this.render();
+      }
+
+      renderLogin() {
+        document.getElementById('app').innerHTML = `
+          <div class="login-page">
+            <div class="login-card">
+              <div class="login-logo">SKLAD</div>
+              <div class="login-subtitle">Система управления складом</div>
+              <div class="login-error ${this._loginError ? 'show' : ''}">${this._loginError}</div>
+              <form onsubmit="app.handleLogin(event)">
+                <div class="form-group"><label>Логин</label><input type="text" id="login_input" autofocus></div>
+                <div class="form-group"><label>Пароль</label><input type="password" id="password_input"></div>
+                <button type="submit" class="submit-btn">Войти</button>
+              </form>
+            </div>
+          </div>
+        `;
+      }
+
+      renderMain() {
+        const app = document.getElementById('app');
+        const showDocs = this.hasPermission('documents_view');
+        const showDicts = this.hasPermission('dictionaries_view');
+        const showSettings = this.hasPermission('settings_view');
+        const showRegisters = this.hasPermission('registers_view');
+        const showDashboard = this.hasPermission('dashboard_view');
+
+        app.innerHTML = `
+          <header class="header">
+            <div class="logo" onclick="app.goHome()">SKLAD</div>
+            <div class="header-actions">
+              ${showDashboard ? `<button class="header-btn" id="btn-dash" onclick="app.showDashboard()">📈 Дашборд</button>` : ''}
+              ${showDocs ? `<button class="header-btn" id="btn-docs" onclick="app.showDocuments()">📋 Документы</button>` : ''}
+              ${showRegisters ? `<button class="header-btn" id="btn-reg" onclick="app.showRegisters()">📊 Регистры</button>` : ''}
+              ${showDicts ? `<button class="header-btn" id="btn-dicts" onclick="app.showDictionaries()">📚 Справочники</button>` : ''}
+              ${showSettings ? `<button class="header-btn" id="btn-settings" onclick="app.showSettings()">⚙️ Настройки</button>` : ''}
+              <div class="user-info">
+                <div>
+                  <div class="user-name">${this.currentUser.name}</div>
+                  <div class="user-role">${this.currentUser.role === 'admin' ? 'Администратор' : 'Пользователь'}</div>
+                </div>
+                <button class="logout-btn" onclick="app.handleLogout()">Выйти</button>
+              </div>
+            </div>
+          </header>
+          <div class="layout">
+            <aside class="sidebar" id="sidebar"></aside>
+            <main class="content" id="content"></main>
+          </div>
+          <div class="workbook-tabs" id="workbookTabs"></div>
+        `;
+      }
+
+      // === НАВИГАЦИЯ ===
+      goHome() { this.currentView = 'blocks'; this.render(); }
+      selectBlock(blockId) { this.currentBlock = blockId; this.currentView = 'operations'; this.render(); }
+      showOperation(blockId, opId) { if (this.hasPermission('operations_create')) this.openTab(blockId, opId); }
+
+      showHelp(blockId, opId, event) {
+        if (event) event.stopPropagation();
+        const op = this.getOperation(blockId, opId);
+        const content = op.help ? `<div class="help-content">${op.help}</div>` : `<div class="help-content help-empty">Справка не заполнена.</div>`;
+        this.showModal(`❓ ${op.name}`, content, null, null, true);
+      }
+
+      showDashboard() { this.currentView = 'dashboard'; this.render(); }
+      showDocuments() { this.currentView = 'documents'; this.docsTab = 'documents'; this.render(); }
+      showDictionaries() { this.currentView = 'dictionaries'; this.editingDictionary = null; this.dictSubTab = 'items'; this.render(); }
+      showRegisters() { this.currentView = 'registers'; this.render(); }
+      showSettings() { this.currentView = 'settings'; this.settingsTab = 'blocks'; this.editingBlock = null; this.editingOperation = null; this.editingDictionary = null; this.editingUser = null; this.dictSubTab = 'items'; this.render(); }
+
+      switchSettingsTab(tab) { this.settingsTab = tab; this.editingBlock = null; this.editingOperation = null; this.editingDictionary = null; this.editingUser = null; this.dictSubTab = 'items'; this.render(); }
+      switchDocsTab(tab) { this.docsTab = tab; this.render(); }
+
+      updateHeaderButtons() {
+        ['btn-dash','btn-docs','btn-reg','btn-dicts','btn-settings'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const viewMap = { 'btn-dash': 'dashboard', 'btn-docs': 'documents', 'btn-reg': 'registers', 'btn-dicts': 'dictionaries', 'btn-settings': 'settings' };
+          el.classList.toggle('active', this.currentView === viewMap[id]);
+        });
+      }
+
+      render() {
+        if (this.currentView === 'login') { this.renderLogin(); return; }
+        if (!this.currentUser) { this.currentView = 'login'; this.renderLogin(); return; }
+        this.renderMain();
+        this.updateHeaderButtons();
+        this.renderSidebar();
+        this.renderContent();
+        this.renderWorkbookTabs();
+      }
+
+      renderSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        if (['settings','documents','dictionaries','registers','dashboard'].includes(this.currentView)) {
+          sidebar.innerHTML = `<div class="sidebar-title">Навигация</div><div class="block-item" onclick="app.goHome()"><span class="block-name">← К блокам склада</span></div>`;
+          return;
+        }
+        let html = '<div class="sidebar-title">Блоки склада</div>';
+        this.data.blocks.forEach(block => {
+          const active = block.id === this.currentBlock ? 'active' : '';
+          html += `<div class="block-item ${active}" onclick="app.selectBlock('${block.id}')"><span class="block-name">${block.name}</span><span class="block-count">${block.operations.length}</span></div>`;
+        });
+        sidebar.innerHTML = html;
+      }
+
+      renderContent() {
+        const content = document.getElementById('content');
+        if (this.currentView === 'blocks') {
+          if (this.hasPermission('dashboard_view')) this.renderDashboard(content);
+          else content.innerHTML = `<h1 class="page-title">Добро пожаловать, ${this.currentUser.name}!</h1><p class="page-subtitle">Выберите блок склада слева</p><div class="empty-state"><div class="empty-state-icon">📦</div><p>Выберите блок склада в меню слева</p></div>`;
+        }
+        else if (this.currentView === 'dashboard') this.renderDashboard(content);
+        else if (this.currentView === 'operations') this.renderOperations(content);
+        else if (this.currentView === 'form') this.renderForm(content);
+        else if (this.currentView === 'settings') this.renderSettings(content);
+        else if (this.currentView === 'documents') this.renderDocuments(content);
+        else if (this.currentView === 'dictionaries') this.renderDictionariesView(content);
+        else if (this.currentView === 'registers') this.renderRegisters(content);
+      }
+
+      // === ДАШБОРД ===
+      renderDashboard(content) {
+        const stock = this.calculateStock();
+        const today = new Date().toISOString().split('T')[0];
+        const todayDocs = this.data.documents.filter(d => d.date.startsWith(today));
+        const prToday = todayDocs.filter(d => d.type === 'PR').length;
+        const pdToday = todayDocs.filter(d => d.type === 'PD').length;
+        const totalCargo = stock.reduce((sum, s) => sum + s.qty, 0);
+        const activeClients = new Set(stock.filter(s => s.qty > 0).map(s => s.owner)).size;
+
+        // График за 7 дней
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const dateStr = d.toISOString().split('T')[0];
+          const count = this.data.documents.filter(doc => doc.date.startsWith(dateStr) && doc.type === 'PR').length;
+          days.push({ label: d.toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit' }), count });
+        }
+        const maxCount = Math.max(...days.map(d => d.count), 1);
+
+        content.innerHTML = `
+          <h1 class="page-title">Дашборд</h1>
+          <p class="page-subtitle">Обзор склада за сегодня</p>
+          <div class="dashboard-grid">
+            <div class="dash-card"><div class="dash-card-label">Приёмки сегодня</div><div class="dash-card-value">${prToday}</div><div class="dash-card-sub">документов PR</div></div>
+            <div class="dash-card"><div class="dash-card-label">Списания сегодня</div><div class="dash-card-value">${pdToday}</div><div class="dash-card-sub">документов PD</div></div>
+            <div class="dash-card"><div class="dash-card-label">Грузов на складе</div><div class="dash-card-value">${totalCargo}</div><div class="dash-card-sub">единиц</div></div>
+            <div class="dash-card"><div class="dash-card-label">Активных клиентов</div><div class="dash-card-value">${activeClients}</div><div class="dash-card-sub">с грузами на складе</div></div>
+          </div>
+          <div class="chart-container">
+            <div class="chart-title">📊 Приёмки за последние 7 дней</div>
+            <div class="chart-bars">
+              ${days.map(d => `<div class="chart-bar-group">
+                <div class="chart-bar" style="height: ${(d.count / maxCount) * 100}%"><span class="chart-bar-value">${d.count}</span></div>
+                <div class="chart-bar-label">${d.label}</div>
+              </div>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      renderOperations(content) {
+        const block = this.getBlock(this.currentBlock);
+        if (!block) return;
+        let opsHtml = '';
+        if (block.operations.length === 0) opsHtml = `<div class="empty-state"><div class="empty-state-icon">📭</div><p>Нет операций</p></div>`;
+        else {
+          opsHtml = '<div class="operations-grid">';
+          block.operations.forEach(op => {
+            const openTabs = this.data.tabs.filter(t => t.opId === op.id).length;
+            const tabBadge = openTabs > 0 ? `<span style="position:absolute;top:12px;left:12px;background:#3b82f6;color:white;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">${openTabs} в работе</span>` : '';
+            const canCreate = this.hasPermission('operations_create');
+            opsHtml += `<div class="operation-card" ${canCreate ? `onclick="app.showOperation('${block.id}', '${op.id}')"` : ''} style="${canCreate ? '' : 'cursor:default;opacity:0.7;'}">${tabBadge}<button class="help-btn" onclick="app.showHelp('${block.id}', '${op.id}', event)" title="Справка">?</button><div class="operation-icon">${op.icon || '📋'}</div><h3>${op.name}</h3></div>`;
+          });
+          opsHtml += '</div>';
+        }
+        content.innerHTML = `<h1 class="page-title">${block.name}</h1><p class="page-subtitle">Доступные операции блока</p><div class="settings-section"><div class="operations-header"><div class="operations-title">${block.name}</div><div class="operations-count">${block.operations.length} операций · ${this.data.tabs.length} в работе</div></div>${opsHtml}</div>`;
+      }
+
+      // === ВКЛАДКИ ===
+      getActiveTab() { return this.data.tabs.find(t => t.id === this.data.activeTabId) || null; }
+      getScannerState() { const tab = this.getActiveTab(); if (!tab) return { source: null, sourceError: null, items: [], itemError: null }; return tab.scannerState; }
+      setScannerState(patch) { const tab = this.getActiveTab(); if (!tab) return; tab.scannerState = { ...tab.scannerState, ...patch }; tab.updatedAt = Date.now(); tab.hasUnsaved = true; this.scheduleSave(); }
+
+      openTab(blockId, opId) {
+        const existing = this.data.tabs.find(t => t.blockId === blockId && t.opId === opId);
+        if (existing) { this.data.activeTabId = existing.id; this.currentView = 'form'; this.currentBlock = blockId; this.currentOperation = opId; this.saveData(); this.render(); return; }
+        if (this.data.tabs.length >= MAX_TABS) { this.notify(`⚠️ Максимум ${MAX_TABS} вкладок.`, true); return; }
+        const block = this.getBlock(blockId); const op = this.getOperation(blockId, opId);
+        if (!block || !op) return;
+        const newTab = { id: this.generateId(), blockId, opId, blockName: block.name, opName: op.name, opIcon: op.icon || '📋', scannerState: { source: null, sourceError: null, items: [], itemError: null }, createdAt: Date.now(), updatedAt: Date.now(), collapsed: false, hasUnsaved: false };
+        this.data.tabs.push(newTab); this.data.activeTabId = newTab.id; this.currentView = 'form'; this.currentBlock = blockId; this.currentOperation = opId; this.saveData(); this.render();
+      }
+
+      switchTab(tabId) { const tab = this.data.tabs.find(t => t.id === tabId); if (!tab) return; this.data.activeTabId = tabId; this.currentView = 'form'; this.currentBlock = tab.blockId; this.currentOperation = tab.opId; this.saveData(); this.render(); }
+      closeTab(tabId, event) {
+        if (event) event.stopPropagation();
+        const idx = this.data.tabs.findIndex(t => t.id === tabId); if (idx === -1) return;
+        this.data.tabs.splice(idx, 1);
+        if (this.data.activeTabId === tabId) { const newActive = this.data.tabs[idx] || this.data.tabs[idx - 1] || null; this.data.activeTabId = newActive?.id || null; if (newActive) { this.currentView = 'form'; this.currentBlock = newActive.blockId; this.currentOperation = newActive.opId; } else { this.currentView = 'operations'; } }
+        this.saveData(); this.render(); this.notify('🗑️ Черновик удалён');
+      }
+      toggleCollapseTab(tabId, event) {
+        if (event) event.stopPropagation();
+        const tab = this.data.tabs.find(t => t.id === tabId); if (!tab) return;
+        tab.collapsed = !tab.collapsed;
+        if (tab.collapsed && this.data.activeTabId === tabId) { const other = this.data.tabs.find(t => t.id !== tabId && !t.collapsed); if (other) { this.data.activeTabId = other.id; this.currentBlock = other.blockId; this.currentOperation = other.opId; } }
+        this.saveData(); this.render();
+      }
+
+      renderWorkbookTabs() {
+        const el = document.getElementById('workbookTabs'); if (!el) return;
+        if (this.data.tabs.length === 0) { el.innerHTML = `<div class="workbook-tabs-empty">Откройте операцию из блока склада</div>`; return; }
+        el.innerHTML = this.data.tabs.map(t => {
+          const active = t.id === this.data.activeTabId ? 'active' : ''; const collapsed = t.collapsed ? 'collapsed' : '';
+          const unsaved = t.hasUnsaved ? '<span class="tab-unsaved"></span>' : ''; const collapseIcon = t.collapsed ? '▶' : '▼';
+          return `<div class="workbook-tab ${active} ${collapsed}" onclick="app.switchTab('${t.id}')"><span class="tab-icon">${t.opIcon}</span><span class="tab-name">${t.opName}</span>${unsaved}<div class="tab-controls"><button class="tab-ctrl-btn" onclick="app.toggleCollapseTab('${t.id}', event)">${collapseIcon}</button><button class="tab-ctrl-btn close" onclick="app.closeTab('${t.id}', event)">✕</button></div></div>`;
+        }).join('');
+      }
+
+      // === ФОРМА ===
+      renderForm(content) {
+        const tab = this.getActiveTab();
+        if (!tab) { content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📭</div><p>Нет активной вкладки</p></div>`; return; }
+        const block = this.getBlock(tab.blockId); const op = this.getOperation(tab.blockId, tab.opId);
+        if (!block || !op) return;
+        const st = this.getScannerState();
+        let fieldsHtml = '';
+        op.fields.forEach((field) => {
+          const required = field.required ? ' *' : ''; let inputHtml = '';
+          if (field.type === 'scanner') inputHtml = this.renderScannerSource(field, st);
+          else if (field.type === 'scannerItems') inputHtml = this.renderScannerItems(field, st);
+          else if (field.modes.includes('select') && field.dictionaryId) inputHtml = this.renderSelectFromDict(field);
+          else if (field.type === 'textarea') inputHtml = `<textarea rows="3" ${field.required?'required':''}></textarea>`;
+          else if (field.type === 'select') inputHtml = `<select ${field.required?'required':''}><option value="">Выберите...</option>${(field.options || []).map(o => `<option>${o}</option>`).join('')}</select>`;
+          else if (field.type === 'number') inputHtml = `<input type="number" ${field.required?'required':''}>`;
+          else if (field.type === 'date') inputHtml = `<input type="date" ${field.required?'required':''} value="${new Date().toISOString().split('T')[0]}">`;
+          else inputHtml = `<input type="text" ${field.required?'required':''}>`;
+          fieldsHtml += `<div class="form-group"><label>${field.name}${required}</label>${inputHtml}</div>`;
+        });
+        const hasItems = op.fields.some(f => f.type === 'scannerItems');
+        const footerHtml = hasItems ? `<div class="form-footer"><div class="footer-summary">Кол-во: <strong>${st.items.length}</strong></div><button type="button" class="finish-btn" ${st.items.length === 0 || !st.source ? 'disabled' : ''} onclick="app.finishReceiving()">✓ Завершить</button></div>` : `<button type="submit" class="submit-btn">Сохранить</button>`;
+        content.innerHTML = `<div class="form-container"><div class="form-header"><h2 class="form-title">${op.icon || '📋'} ${op.name}</h2><button class="back-btn" onclick="app.selectBlock('${block.id}')">← Назад</button></div><form onsubmit="app.submitForm(event)">${fieldsHtml}${footerHtml}</form></div>`;
+      }
+
+      renderSelectFromDict(field) { const dict = this.getDictionary(field.dictionaryId); if (!dict) return `<input type="text" placeholder="Справочник не найден" disabled>`; return `<select ${field.required?'required':''}><option value="">Выберите...</option>${dict.items.map(item => `<option value="${item.id}">${this.getItemLabel(item, dict)}</option>`).join('')}</select>`; }
+
+      renderScannerSource(field, st) {
+        let html = '';
+        if (st.source) {
+          const { objType, dict, item } = st.source; const name = this.getItemLabel(item, dict); const code = item.values[dict.fields[0].name];
+          const meta = dict.fields.slice(1).filter(f => f.type !== 'dictionary').map(f => `${f.name}: ${item.values[f.name]}`).filter(v => v && !v.endsWith(': ')).join(' · ');
+          const iconMap = { 'Курьер':'🚴','Склад':'🏭','Клиент':'🏢','Пользователь':'👤','Офис':'🏛️','Груз':'📦' };
+          html = `<div class="scanner-result"><div class="scanner-result-icon">${iconMap[objType.values['Название']] || '📦'}</div><div class="scanner-result-info"><div class="scanner-result-type">${objType.values['Название']} <span class="prefix-badge">${objType.values['Префикс']}</span></div><div class="scanner-result-name">${name}</div><div class="scanner-result-meta">Код: ${code}${meta ? ' · ' + meta : ''}</div></div><button type="button" class="back-btn" onclick="app.clearScannerSource()">✕ Изменить</button></div>`;
+        } else {
+          html = `<div class="scanner-row"><input type="text" id="scanner_source" placeholder="Отсканируйте ШК" ${st.sourceError ? 'style="border-color:#ef4444"' : ''}><button type="button" class="action-btn" onclick="app.openPicker('${field.dictionaryId}', 'source')">Выбрать</button></div>`;
+          if (st.sourceError) html += `<div class="scanner-error">⚠️ ${st.sourceError}</div>`;
+        }
+        return html;
+      }
+
+      renderScannerItems(field, st) {
+        let controls = `<div class="work-area-controls"><input type="text" id="scanner_item" placeholder="Отсканируйте груз(ы)" ${!st.source ? 'disabled' : ''} ${st.itemError ? 'style="border-color:#ef4444"' : ''}><button type="button" class="action-btn" ${!st.source ? 'disabled' : ''} onclick="app.openPicker('${field.dictionaryId}', 'item')">Добавить</button></div>`;
+        if (st.itemError) controls += `<div style="padding: 0 20px 12px;"><div class="scanner-error">⚠️ ${st.itemError}</div></div>`;
+        if (!st.source) controls += `<div style="padding: 0 20px 12px;"><div class="scanner-error">⚠️ Сначала укажите источник поступления</div></div>`;
+        let itemsHtml = '';
+        if (st.items.length === 0) itemsHtml = `<div class="work-area-empty">📭 Пока пусто.<br>Добавьте объекты через скан или кнопку "Добавить".</div>`;
+        else {
+          itemsHtml = `<table class="work-area-table"><thead><tr><th>Тип</th><th>Код</th><th>Название</th><th>Владелец</th><th></th></tr></thead><tbody>`;
+          st.items.forEach((i, idx) => { const owner = this.getOwnerName(i.item, i.dict); itemsHtml += `<tr><td><span class="prefix-badge">${i.objType.values['Префикс']}</span> ${i.objType.values['Название']}</td><td><strong>${i.item.values[i.dict.fields[0].name]}</strong></td><td>${this.getItemLabel(i.item, i.dict)}</td><td>${owner ? `<span class="owner-badge">${owner}</span>` : '<span style="color:#94a3b8;">—</span>'}</td><td style="text-align:right;"><button type="button" class="remove-row" onclick="app.removeItem(${idx})">✕</button></td></tr>`; });
+          itemsHtml += '</tbody></table>';
+        }
+        return `<div class="work-area">${controls}${itemsHtml}</div>`;
+      }
+
+      getOwnerName(item, dict) { const clientField = dict.fields.find(f => f.name === 'Клиент'); if (!clientField) return ''; return this.getDictFieldValue(item, clientField); }
+
+      handleScannerSourceEnter(event) { if (event.key !== 'Enter') return; event.preventDefault(); const input = document.getElementById('scanner_source'); const result = this.parseCode(input.value); if (result.error) { this.setScannerState({ sourceError: result.error, source: null }); this.render(); return; } this.setScannerState({ source: { ...result, rawCode: input.value.trim() }, sourceError: null }); this.render(); setTimeout(() => { const ii = document.getElementById('scanner_item'); if (ii && !ii.disabled) ii.focus(); }, 50); }
+      handleScannerItemEnter(event) { if (event.key !== 'Enter') return; event.preventDefault(); const input = document.getElementById('scanner_item'); const result = this.parseCode(input.value); if (result.error) { this.setScannerState({ itemError: result.error }); this.render(); return; } this.pushItem(result); }
+
+      openPicker(dictId, target) {
+        const dict = this.getDictionary(dictId); if (!dict) { this.notify('Справочник не найден', true); return; }
+        const isSource = target === 'source'; const title = isSource ? `Выберите источник: ${dict.name}` : `Выберите из справочника: ${dict.name}`;
+        this._pickerDictId = dictId; this._pickerTarget = target;
+        const renderList = (filter = '') => {
+          const filtered = dict.items.filter(item => { if (!filter) return true; const search = filter.toLowerCase(); return Object.values(item.values).some(v => String(v).toLowerCase().includes(search)) || dict.fields.some(f => this.getDictFieldValue(item, f).toLowerCase().includes(search)); });
+          if (filtered.length === 0) return `<div class="picker-empty">${filter ? 'Ничего не найдено' : 'Справочник пуст.'}</div>`;
+          return `<div class="picker-list">${filtered.map(item => { const name = this.getItemLabel(item, dict); const code = item.values[dict.fields[0].name]; const extras = dict.fields.slice(1).filter(f => f.type !== 'dictionary').map(f => `${f.name}: ${item.values[f.name]}`).filter(v => v && !v.endsWith(': ')); const clientField = dict.fields.find(f => f.name === 'Клиент'); if (clientField) { const cn = this.getDictFieldValue(item, clientField); if (cn) extras.push(`Клиент: ${cn}`); } return `<div class="picker-item" onclick="app.pickItem('${dictId}', '${item.id}', '${target}')"><div class="picker-item-name">${name}</div><div class="picker-item-meta">Код: ${code}${extras.length ? ' · ' + extras.join(' · ') : ''}</div></div>`; }).join('')}</div>`;
+        };
+        this._pickerRender = renderList;
+        this.showModal(title, `<div class="picker-search"><input type="text" id="picker_search" placeholder="Поиск..." oninput="app.filterPicker(this.value)"></div><div id="picker_list">${renderList('')}</div>`, null, null, true);
+        setTimeout(() => document.getElementById('picker_search')?.focus(), 100);
+      }
+
+      filterPicker(value) { const listEl = document.getElementById('picker_list'); if (listEl && this._pickerRender) listEl.innerHTML = this._pickerRender(value); }
+
+      pickItem(dictId, itemId, target) {
+        const dict = this.getDictionary(dictId); const item = dict.items.find(i => i.id === itemId); const objType = this.getObjTypeByDictId(dictId);
+        if (!item || !objType) return; const result = { objType, dict, item, code: item.values[dict.fields[0].name] };
+        this.closeModal();
+        if (target === 'source') { this.setScannerState({ source: result, sourceError: null }); this.render(); } else { this.pushItem(result); }
+      }
+
+      pushItem(result) {
+        const st = this.getScannerState();
+        const isDup = st.items.some(i => i.dict.id === result.dict.id && i.item.id === result.item.id);
+        if (isDup) { this.setScannerState({ itemError: `Объект "${this.getItemLabel(result.item, result.dict)}" уже добавлен` }); this.render(); return; }
+        // Защита от дублей: если груз уже на складе (остаток > 0)
+        const stock = this.calculateStock();
+        const onStock = stock.find(s => s.code === result.code && s.qty > 0);
+        if (onStock) { this.setScannerState({ itemError: `⚠️ Груз "${this.getItemLabel(result.item, result.dict)}" уже на складе (остаток: ${onStock.qty}). Повторная приёмка заблокирована.` }); this.render(); return; }
+        const newItems = [...st.items, result]; this.setScannerState({ items: newItems, itemError: null }); this.render();
+        setTimeout(() => { const ii = document.getElementById('scanner_item'); if (ii) { ii.value = ''; ii.focus(); } }, 50);
+      }
+
+      clearScannerSource() { this.setScannerState({ source: null, sourceError: null }); this.render(); }
+      removeItem(idx) { const st = this.getScannerState(); const newItems = [...st.items]; newItems.splice(idx, 1); this.setScannerState({ items: newItems }); this.render(); }
+
+      finishReceiving() {
+        const tab = this.getActiveTab(); if (!tab) return; const st = this.getScannerState();
+        if (st.items.length === 0 || !st.source) return;
+        const op = this.getOperation(tab.blockId, tab.opId);
+        const docInfo = OP_DOC_MAP[op.docType] || OP_DOC_MAP[op.id] || { prefix: 'PR', name: 'Поступление' };
+        const number = this.generateDocNumber(docInfo.prefix);
+        const doc = { id: this.generateId(), number, type: docInfo.prefix, typeName: docInfo.name, date: new Date().toISOString(), blockId: tab.blockId, blockName: tab.blockName, operationId: op.id, operationName: op.name, createdBy: this.currentUser.id, createdByName: this.currentUser.name, source: { type: st.source.objType.values['Название'], code: st.source.item.values[st.source.dict.fields[0].name], name: this.getItemLabel(st.source.item, st.source.dict) }, items: st.items.map(i => ({ type: i.objType.values['Название'], code: i.item.values[i.dict.fields[0].name], name: this.getItemLabel(i.item, i.dict), owner: this.getOwnerName(i.item, i.dict) })), itemCount: st.items.length };
+        this.data.documents.push(doc);
+        const idx = this.data.tabs.findIndex(t => t.id === tab.id); this.data.tabs.splice(idx, 1);
+        const newActive = this.data.tabs[idx] || this.data.tabs[idx - 1] || null; this.data.activeTabId = newActive?.id || null;
+        if (newActive) { this.currentBlock = newActive.blockId; this.currentOperation = newActive.opId; } else { this.currentView = 'operations'; }
+        this.saveData(); this.notify(`✅ Документ ${number} создан`); this.render();
+      }
+
+      submitForm(e) { e.preventDefault(); const tab = this.getActiveTab(); if (tab) { tab.hasUnsaved = false; this.saveData(); } this.notify('✅ Операция сохранена'); setTimeout(() => this.selectBlock(this.currentBlock), 1000); }
+
+      // === НАСТРОЙКИ ===
+      renderSettings(content) {
+        let panelHtml = '';
+        if (this.settingsTab === 'blocks') panelHtml = this.renderBlocksSettings();
+        else if (this.settingsTab === 'operations') panelHtml = this.renderOperationsSettings();
+        else if (this.settingsTab === 'fields') panelHtml = this.renderFieldsSettings();
+        else if (this.settingsTab === 'users') panelHtml = this.renderUsersSettings();
+        content.innerHTML = `<div class="settings-container"><h1 class="page-title">Настройки</h1><p class="page-subtitle">Управление структурой склада</p><div class="tabs-nav">
+          <button class="tab ${this.settingsTab === 'blocks' ? 'active' : ''}" onclick="app.switchSettingsTab('blocks')">Блоки</button>
+          <button class="tab ${this.settingsTab === 'operations' ? 'active' : ''}" onclick="app.switchSettingsTab('operations')">Операции</button>
+          <button class="tab ${this.settingsTab === 'fields' ? 'active' : ''}" onclick="app.switchSettingsTab('fields')">Формы</button>
+          ${this.isAdmin() ? `<button class="tab ${this.settingsTab === 'users' ? 'active' : ''}" onclick="app.switchSettingsTab('users')">👥 Пользователи</button>` : ''}
+        </div>${panelHtml}</div>`;
+      }
+
+      renderBlocksSettings() { const itemsHtml = this.data.blocks.map(b => `<div class="settings-item" onclick="app.editBlock('${b.id}')"><div class="settings-item-info"><div class="settings-item-name">${b.name}</div><div class="settings-item-meta">${b.operations.length} операций</div></div><div class="settings-item-actions" onclick="event.stopPropagation()"><button class="icon-btn" onclick="app.editBlock('${b.id}')">✏️</button><button class="icon-btn danger" onclick="app.deleteBlock('${b.id}')">🗑️</button></div></div>`).join(''); return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Блоки склада</div><button class="add-btn" onclick="app.addBlock()">+ Добавить блок</button></div>${itemsHtml}</div>`; }
+
+      renderOperationsSettings() { if (!this.editingBlock) { const blocksHtml = this.data.blocks.map(b => `<div class="settings-item" onclick="app.editingBlock='${b.id}'; app.render()"><div class="settings-item-info"><div class="settings-item-name">${b.name}</div><div class="settings-item-meta">${b.operations.length} операций</div></div></div>`).join(''); return `<div class="settings-section"><div class="settings-section-title">Выберите блок</div><div style="margin-top: 16px;">${blocksHtml}</div></div>`; } const block = this.getBlock(this.editingBlock); const opsHtml = block.operations.map(op => `<div class="settings-item" onclick="app.editOperation('${block.id}', '${op.id}')"><div class="settings-item-info"><div class="settings-item-name">${op.icon || '📋'} ${op.name}</div><div class="settings-item-meta">${op.fields.length} полей · ${op.docType}</div></div><div class="settings-item-actions" onclick="event.stopPropagation()"><button class="icon-btn" onclick="app.editOperation('${block.id}', '${op.id}')">✏️</button><button class="icon-btn danger" onclick="app.deleteOperation('${block.id}', '${op.id}')">🗑️</button></div></div>`).join(''); return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Операции: ${block.name}</div><button class="add-btn" onclick="app.addOperation('${block.id}')">+ Добавить операцию</button></div>${opsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Нет операций</p>'}<button class="back-btn" style="margin-top:16px;" onclick="app.editingBlock=null; app.render()">← К блокам</button></div>`; }
+
+      renderFieldsSettings() { if (!this.editingBlock || !this.editingOperation) { if (!this.editingBlock) { const blocksHtml = this.data.blocks.map(b => `<div class="settings-item" onclick="app.editingBlock='${b.id}'; app.render()"><div class="settings-item-info"><div class="settings-item-name">${b.name}</div></div></div>`).join(''); return `<div class="settings-section"><div class="settings-section-title">Выберите блок</div><div style="margin-top:16px;">${blocksHtml}</div></div>`; } const block = this.getBlock(this.editingBlock); const opsHtml = block.operations.map(op => `<div class="settings-item" onclick="app.editingOperation='${op.id}'; app.render()"><div class="settings-item-info"><div class="settings-item-name">${op.icon || '📋'} ${op.name}</div></div></div>`).join(''); return `<div class="settings-section"><div class="settings-section-title">Операция: ${block.name}</div><div style="margin-top:16px;">${opsHtml}</div><button class="back-btn" style="margin-top:16px;" onclick="app.editingBlock=null; app.render()">← К блокам</button></div>`; } const op = this.getOperation(this.editingBlock, this.editingOperation); const fieldsHtml = op.fields.map((f, idx) => { const modeLabels = { scan: '📷 Скан', select: '🔗 Справочник', manual: '✏️ Ввод' }; const modeStr = (f.modes || []).map(m => modeLabels[m]).join(' + ') || '✏️ Ввод'; const dictStr = f.dictionaryId ? ` · ${this.getDictionaryName(f.dictionaryId)}` : ''; return `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${f.name} <span class="field-type-badge">${f.type}</span></div><div class="settings-item-meta">${modeStr}${dictStr} · ${f.required ? 'Обязательное' : 'Необязательное'}</div></div><div class="settings-item-actions"><button class="icon-btn" onclick="app.editField('${this.editingBlock}', '${this.editingOperation}', ${idx})">✏️</button><button class="icon-btn danger" onclick="app.deleteField('${this.editingBlock}', '${this.editingOperation}', ${idx})">🗑️</button></div></div>`; }).join(''); return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Поля: ${op.name}</div><button class="add-btn" onclick="app.addField('${this.editingBlock}', '${this.editingOperation}')">+ Добавить поле</button></div>${fieldsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Нет полей</p>'}<button class="back-btn" style="margin-top:16px;" onclick="app.editingOperation=null; app.render()">← К операциям</button></div>`; }
+
+      // === ПОЛЬЗОВАТЕЛИ (только админ) ===
+      renderUsersSettings() {
+        if (!this.isAdmin()) return `<div class="settings-section"><p>Доступ запрещён.</p></div>`;
+        if (!this.editingUser) {
+          const itemsHtml = this.data.users.map(u => {
+            const isAdmin = u.role === 'admin';
+            return `<div class="settings-item" onclick="app.editingUser='${u.id}'; app.render()">
+              <div class="settings-item-info"><div class="settings-item-name">${u.name} ${isAdmin ? '<span class="admin-badge">АДМИН</span>' : ''}</div><div class="settings-item-meta">Логин: ${u.login}</div></div>
+              <div class="settings-item-actions" onclick="event.stopPropagation()">
+                ${!isAdmin ? `<button class="icon-btn" onclick="app.editingUser='${u.id}'; app.render()">✏️</button><button class="icon-btn danger" onclick="app.deleteUser('${u.id}')">🗑️</button>` : ''}
+              </div></div>`;
+          }).join('');
+          return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Пользователи системы</div><button class="add-btn" onclick="app.addUser()">+ Добавить пользователя</button></div>${itemsHtml}</div>`;
+        }
+        const user = this.data.users.find(u => u.id === this.editingUser);
+        if (!user) return '';
+        const isAdmin = user.role === 'admin';
+        const permsHtml = Object.keys(PERMISSION_LABELS).map(key => `<div class="perm-item"><label>${PERMISSION_LABELS[key]}</label><input type="checkbox" ${user.permissions[key] ? 'checked' : ''} onchange="app.toggleUserPerm('${user.id}', '${key}', this.checked)" ${isAdmin ? 'disabled' : ''}></div>`).join('');
+        return `<div class="settings-section">
+          <div class="settings-section-header"><div class="settings-section-title">${isAdmin ? '👑 ' : ''}Пользователь: ${user.name}</div><button class="back-btn" onclick="app.editingUser=null; app.render()">← К списку</button></div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+            <div class="form-group"><label>Логин</label><input type="text" value="${user.login}" disabled></div>
+            <div class="form-group"><label>Имя</label><input type="text" id="userName" value="${user.name}"></div>
+            <div class="form-group"><label>Новый пароль (оставьте пустым, чтобы не менять)</label><input type="password" id="userPassword" placeholder="Новый пароль"></div>
+            <div class="form-group"><label>Роль</label><select id="userRole" onchange="app.toggleRolePermissions(this.value)"><option value="user" ${user.role==='user'?'selected':''}>Пользователь</option><option value="admin" ${user.role==='admin'?'selected':''}>Администратор</option></select></div>
+          </div>
+          <div class="modal-section"><div class="modal-section-title">Права доступа</div>${isAdmin ? '<p style="color:#94a3b8;font-size:13px;">Администратор имеет все права автоматически.</p>' : `<div class="permissions-grid">${permsHtml}</div>`}</div>
+          <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:16px;">
+            <button class="cancel-btn" onclick="app.editingUser=null; app.render()">Отмена</button>
+            <button class="submit-btn" onclick="app.saveUser('${user.id}')">Сохранить</button>
+          </div>
+        </div>`;
+      }
+
+      toggleUserPerm(userId, perm, value) { const user = this.data.users.find(u => u.id === userId); if (user) { user.permissions[perm] = value; this.scheduleSave(); } }
+      toggleRolePermissions(role) { /* визуальная подсказка */ }
+
+      async addUser() {
+        const login = prompt('Логин нового пользователя:'); if (!login) return;
+        if (this.data.users.find(u => u.login === login)) { this.notify('Логин уже занят', true); return; }
+        const password = prompt('Пароль (минимум 4 символа):'); if (!password || password.length < 4) { this.notify('Пароль слишком короткий', true); return; }
+        const name = prompt('Имя пользователя:') || login;
+        this.data.users.push({ id: this.generateId(), login, passwordHash: await hashPassword(password), name, role: 'user', permissions: { ...DEFAULT_USER_PERMISSIONS } });
+        this.saveData(); this.render(); this.notify('✅ Пользователь создан');
+      }
+
+      async saveUser(userId) {
+        const user = this.data.users.find(u => u.id === userId); if (!user) return;
+        const name = document.getElementById('userName').value.trim(); if (!name) { this.notify('Имя обязательно', true); return; }
+        user.name = name; user.role = document.getElementById('userRole').value;
+        const newPass = document.getElementById('userPassword').value;
+        if (newPass) { if (newPass.length < 4) { this.notify('Пароль слишком короткий', true); return; } user.passwordHash = await hashPassword(newPass); }
+        if (user.role === 'admin') user.permissions = { all: true };
+        this.saveData(); this.render(); this.notify('✅ Пользователь обновлён');
+      }
+
+      deleteUser(userId) {
+        const user = this.data.users.find(u => u.id === userId); if (!user || user.role === 'admin') return;
+        if (!confirm(`Удалить пользователя "${user.name}"?`)) return;
+        this.data.users = this.data.users.filter(u => u.id !== userId);
+        this.editingUser = null; this.saveData(); this.render(); this.notify('🗑️ Пользователь удалён');
+      }
+
+      // === CRUD БЛОКИ/ОПЕРАЦИИ/ПОЛЯ ===
+      addBlock() { this.showModal('Новый блок', `<div class="form-group"><label>Название</label><input type="text" id="blockName"></div>`, () => { const n = document.getElementById('blockName').value.trim(); if(!n) return false; this.data.blocks.push({id:this.generateId(), name:n, operations:[]}); this.saveData(); this.render(); this.notify('✅ Блок добавлен'); return true; }); }
+      editBlock(id) { const b = this.getBlock(id); this.showModal('Редактировать блок', `<div class="form-group"><label>Название</label><input type="text" id="blockName" value="${b.name}"></div>`, () => { const n = document.getElementById('blockName').value.trim(); if(!n) return false; b.name = n; this.saveData(); this.render(); this.notify('✅ Обновлено'); return true; }); }
+      deleteBlock(id) { if(!confirm('Удалить блок?')) return; this.data.blocks = this.data.blocks.filter(b=>b.id!==id); if(this.currentBlock===id) this.currentBlock = this.data.blocks[0]?.id; this.saveData(); this.render(); this.notify('🗑️ Удалено'); }
+
+      addOperation(bid) { this.showModal('Новая операция', `<div class="form-group"><label>Название</label><input type="text" id="opName"></div><div class="form-group"><label>Иконка</label><input type="text" id="opIcon" maxlength="2"></div><div class="form-group"><label>Справка</label><textarea id="opHelp" rows="4"></textarea></div><div class="form-group"><label>Тип документа</label><select id="opDocType"><option value="PR">Поступление (PR)</option><option value="PM">Перемещение (PM)</option><option value="PD">Списание (PD)</option></select></div>`, () => { const n = document.getElementById('opName').value.trim(); if(!n) return false; this.getBlock(bid).operations.push({id:this.generateId(), name:n, icon:document.getElementById('opIcon').value.trim()||'📋', help:document.getElementById('opHelp').value, docType: document.getElementById('opDocType').value, fields:[]}); this.saveData(); this.render(); this.notify('✅ Добавлено'); return true; }); }
+      editOperation(bid, oid) { const op = this.getOperation(bid, oid); this.showModal('Редактировать операцию', `<div class="form-group"><label>Название</label><input type="text" id="opName" value="${op.name}"></div><div class="form-group"><label>Иконка</label><input type="text" id="opIcon" value="${op.icon||''}" maxlength="2"></div><div class="form-group"><label>Справка</label><textarea id="opHelp" rows="4">${op.help||''}</textarea></div><div class="form-group"><label>Тип документа</label><select id="opDocType"><option value="PR" ${op.docType==='PR'?'selected':''}>Поступление (PR)</option><option value="PM" ${op.docType==='PM'?'selected':''}>Перемещение (PM)</option><option value="PD" ${op.docType==='PD'?'selected':''}>Списание (PD)</option></select></div>`, () => { op.name = document.getElementById('opName').value.trim(); op.icon = document.getElementById('opIcon').value.trim()||'📋'; op.help = document.getElementById('opHelp').value; op.docType = document.getElementById('opDocType').value; this.saveData(); this.render(); this.notify('✅ Обновлено'); return true; }); }
+      deleteOperation(bid, oid) { if(!confirm('Удалить?')) return; this.getBlock(bid).operations = this.getBlock(bid).operations.filter(o=>o.id!==oid); this.saveData(); this.render(); this.notify('🗑️ Удалено'); }
+
+      buildFieldModal(field) { const dictOptions = this.data.dictionaries.map(d => `<option value="${d.id}" ${field.dictionaryId===d.id?'selected':''}>${d.name}</option>`).join(''); const m = field.modes || ['manual']; return `<div class="modal-section"><div class="modal-section-title">Основное</div><div class="form-group"><label>Название поля</label><input type="text" id="fieldName" value="${field.name||''}"></div><div class="form-group"><label>Назначение</label><select id="fieldType"><option value="text" ${field.type==='text'?'selected':''}>Текст</option><option value="number" ${field.type==='number'?'selected':''}>Число</option><option value="date" ${field.type==='date'?'selected':''}>Дата</option><option value="textarea" ${field.type==='textarea'?'selected':''}>Большой текст</option><option value="scanner" ${field.type==='scanner'?'selected':''}>📥 Источник</option><option value="scannerItems" ${field.type==='scannerItems'?'selected':''}>📦 Рабочая область</option></select></div></div><div class="modal-section"><div class="modal-section-title">Способы заполнения</div><div class="modes-check"><label><input type="checkbox" id="mode_scan" ${m.includes('scan')?'checked':''}> 📷 Сканирование ШК</label><label><input type="checkbox" id="mode_select" ${m.includes('select')?'checked':''}> 🔗 Выбор из справочника</label></div><div class="form-group" id="dictSelectGroup" style="display:${m.includes('select')?'block':'none'}; margin-top:16px; margin-bottom:0;"><label>Справочник</label><select id="fieldDictId">${dictOptions}</select></div></div><div class="modal-section"><div class="modal-section-title">Валидация</div><div class="modes-check"><label><input type="checkbox" id="fieldRequired" ${field.required?'checked':''}> Обязательное поле</label></div></div>`; }
+      collectField(field) { const name = document.getElementById('fieldName').value.trim(); if(!name) return false; const type = document.getElementById('fieldType').value; const modes = []; if (document.getElementById('mode_scan').checked) modes.push('scan'); if (document.getElementById('mode_select').checked) modes.push('select'); if (modes.length === 0) return false; field.name = name; field.type = type; field.modes = modes; field.required = document.getElementById('fieldRequired').checked; if (modes.includes('select')) field.dictionaryId = document.getElementById('fieldDictId').value; else delete field.dictionaryId; return true; }
+      addField(bid, oid) { this.showModal('Новое поле', this.buildFieldModal({}), () => { const field = {}; if (!this.collectField(field)) return false; this.getOperation(bid, oid).fields.push(field); this.saveData(); this.render(); this.notify('✅ Добавлено'); return true; }, () => { document.getElementById('mode_select').onchange = (e) => { document.getElementById('dictSelectGroup').style.display = e.target.checked ? 'block' : 'none'; }; }); }
+      editField(bid, oid, idx) { const f = this.getOperation(bid, oid).fields[idx]; this.showModal('Редактировать поле', this.buildFieldModal(f), () => { if (!this.collectField(f)) return false; this.saveData(); this.render(); this.notify('✅ Обновлено'); return true; }, () => { document.getElementById('mode_select').onchange = (e) => { document.getElementById('dictSelectGroup').style.display = e.target.checked ? 'block' : 'none'; }; }); }
+      deleteField(bid, oid, idx) { this.getOperation(bid, oid).fields.splice(idx, 1); this.saveData(); this.render(); this.notify('🗑️ Удалено'); }
+
+      // === ДОКУМЕНТЫ ===
+      renderDocuments(content) { content.innerHTML = `<div class="docs-container"><h1 class="page-title">Документы</h1><p class="page-subtitle">Журнал операций</p>${this.renderDocsList()}</div>`; }
+      renderDocsList() { const docs = this.getFilteredDocs(); const typeLabels = { PR: 'Поступление', PM: 'Перемещение', PD: 'Списание' }; const canDelete = this.hasPermission('documents_delete'); let tableHtml = ''; if (docs.length === 0) tableHtml = `<div class="empty-state"><div class="empty-state-icon">📭</div><p>Документы не найдены</p></div>`; else { tableHtml = `<table class="docs-table"><thead><tr><th>Номер</th><th>Тип</th><th>Дата</th><th>Блок</th><th>Операция</th><th>Источник</th><th>Автор</th><th>Позиций</th>${canDelete ? '<th>Действия</th>' : ''}</tr></thead><tbody>${docs.map(d => { const date = new Date(d.date).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }); return `<tr><td><span class="doc-number">${d.number}</span></td><td><span class="doc-type-badge doc-type-${d.type}">${typeLabels[d.type] || d.type}</span></td><td>${date}</td><td>${d.blockName}</td><td>${d.operationName}</td><td>${d.source.name}</td><td>${d.createdByName || '—'}</td><td><strong>${d.itemCount}</strong></td>${canDelete ? `<td><div class="docs-actions"><button class="icon-btn" onclick="app.viewDoc('${d.id}')">👁️</button><button class="icon-btn danger" onclick="app.deleteDoc('${d.id}')">🗑️</button></div></td>` : ''}</tr>`; }).join('')}</tbody></table>`; } return `<div class="docs-filters"><div class="form-group"><label>С даты</label><input type="date" value="${this.docsFilters.dateFrom}" onchange="app.setDocFilter('dateFrom', this.value)"></div><div class="form-group"><label>По дату</label><input type="date" value="${this.docsFilters.dateTo}" onchange="app.setDocFilter('dateTo', this.value)"></div><div class="form-group"><label>Тип</label><select onchange="app.setDocFilter('type', this.value)"><option value="">Все типы</option><option value="PR" ${this.docsFilters.type==='PR'?'selected':''}>Поступление</option><option value="PM" ${this.docsFilters.type==='PM'?'selected':''}>Перемещение</option><option value="PD" ${this.docsFilters.type==='PD'?'selected':''}>Списание</option></select></div><div class="form-group"><label>Поиск</label><input type="text" placeholder="Номер..." value="${this.docsFilters.search}" oninput="app.setDocFilter('search', this.value)"></div><button class="export-btn" onclick="app.exportDocsCSV()">📥 CSV</button></div>${tableHtml}<div style="margin-top: 16px; color: #64748b; font-size: 13px;">Всего: <strong>${docs.length}</strong> из ${this.data.documents.length}</div>`; }
+      getFilteredDocs() { const f = this.docsFilters; return this.data.documents.filter(d => { if (f.dateFrom && d.date < f.dateFrom) return false; if (f.dateTo && d.date > f.dateTo + 'T23:59:59') return false; if (f.type && d.type !== f.type) return false; if (f.search && !d.number.toLowerCase().includes(f.search.toLowerCase())) return false; return true; }).sort((a,b) => b.date.localeCompare(a.date)); }
+      setDocFilter(key, value) { this.docsFilters[key] = value; this.render(); }
+      viewDoc(id) { const d = this.data.documents.find(x => x.id === id); if (!d) return; const date = new Date(d.date).toLocaleString('ru-RU'); const typeLabels = { PR: 'Поступление', PM: 'Перемещение', PD: 'Списание' }; const content = `<div class="doc-view-header"><div class="doc-view-field"><label>Номер</label><div class="doc-number">${d.number}</div></div><div class="doc-view-field"><label>Тип</label><div><span class="doc-type-badge doc-type-${d.type}">${typeLabels[d.type]}</span></div></div><div class="doc-view-field"><label>Дата</label><div>${date}</div></div><div class="doc-view-field"><label>Автор</label><div>${d.createdByName || '—'}</div></div><div class="doc-view-field" style="grid-column: span 2;"><label>Блок / Операция</label><div>${d.blockName} · ${d.operationName}</div></div></div><div class="doc-view-section-title">Источник</div><div style="padding: 12px 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 16px;"><strong>${d.source.name}</strong> <span class="code-badge">${d.source.code}</span><div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">${d.source.type}</div></div><div class="doc-view-section-title">Позиции (${d.items.length})</div><table class="doc-view-table"><thead><tr><th>Тип</th><th>Код</th><th>Название</th><th>Владелец</th></tr></thead><tbody>${d.items.map(i => `<tr><td>${i.type}</td><td><span class="code-badge">${i.code}</span></td><td>${i.name}</td><td>${i.owner ? `<span class="owner-badge">${i.owner}</span>` : '—'}</td></tr>`).join('')}</tbody></table>`; this.showModal(`Документ ${d.number}`, content, null, null, true); }
+      deleteDoc(id) { if (!this.hasPermission('documents_delete')) { this.notify('Нет прав', true); return; } if (!confirm('Удалить документ?')) return; this.data.documents = this.data.documents.filter(d => d.id !== id); this.saveData(); this.render(); this.notify('🗑️ Удалён'); }
+      exportDocsCSV() { const docs = this.getFilteredDocs(); if (docs.length === 0) { this.notify('Нет данных', true); return; } const headers = ['Номер','Тип','Дата','Блок','Операция','Автор','Источник','Позиций','Владельцы']; const rows = docs.map(d => [d.number, d.type, new Date(d.date).toLocaleString('ru-RU'), d.blockName, d.operationName, d.createdByName || '', d.source.name, d.itemCount, [...new Set(d.items.map(i => i.owner).filter(Boolean))].join(', ')]); const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(';')).join('\n'); const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `sklad_docs_${new Date().toISOString().split('T')[0]}.csv`; a.click(); URL.revokeObjectURL(url); this.notify(`📥 Экспортировано ${docs.length}`); }
+
+      // === СПРАВОЧНИКИ ===
+      renderDictionariesView(content) { content.innerHTML = `<div class="docs-container"><h1 class="page-title">Справочники</h1><p class="page-subtitle">Справочники системы</p>${this.renderDictionariesSettings()}</div>`; }
+      renderDictionariesSettings() { if (!this.editingDictionary) { const canEdit = this.hasPermission('dictionaries_edit'); const itemsHtml = this.data.dictionaries.map(d => `<div class="settings-item" onclick="app.editingDictionary='${d.id}'; app.dictSubTab='items'; app.render()"><div class="settings-item-info"><div class="settings-item-name">📚 ${d.name}</div><div class="settings-item-meta">${d.fields.length} полей · ${d.items.length} элементов</div></div><div class="settings-item-actions" onclick="event.stopPropagation()">${canEdit ? `<button class="icon-btn" onclick="app.editDictionary('${d.id}')">✏️</button><button class="icon-btn danger" onclick="app.deleteDictionary('${d.id}')">🗑️</button>` : ''}</div></div>`).join(''); return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Справочники</div>${canEdit ? '<button class="add-btn" onclick="app.addDictionary()">+ Добавить</button>' : ''}</div>${itemsHtml}</div>`; } const dict = this.getDictionary(this.editingDictionary); const canEdit = this.hasPermission('dictionaries_edit'); let subContent = ''; if (this.dictSubTab === 'fields') { const fieldsHtml = dict.fields.map((f, idx) => `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${f.name} ${f.required ? '<span style="color:#dc2626;">*</span>' : ''}</div><div class="settings-item-meta">Тип: ${f.type === 'dictionary' ? `🔗 ${this.getDictionaryName(f.refDictId)}` : f.type}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn danger" onclick="app.deleteDictField('${dict.id}', ${idx})">🗑️</button>` : ''}</div></div>`).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Поля "${dict.name}"</div>${canEdit ? '<button class="add-btn" onclick="app.addDictField(\''+dict.id+'\')">+ Поле</button>' : ''}</div>${fieldsHtml}</div>`; } else { const itemsHtml = dict.items.map(item => { const label = this.getItemLabel(item, dict) || '—'; const code = item.values[dict.fields[0]?.name] || ''; const isObjects = dict.id === 'objects'; const clientField = dict.fields.find(f => f.name === 'Клиент'); const clientName = clientField ? this.getDictFieldValue(item, clientField) : ''; return `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${label} ${isObjects && item.values['Префикс'] ? `<span class="prefix-badge">${item.values['Префикс']}</span>` : ''}</div><div class="settings-item-meta">Код: <span class="code-badge">${code}</span>${isObjects ? ' <span class="integration-note">(интеграции)</span>' : ''}${clientName ? ` · <span class="owner-badge">${clientName}</span>` : ''}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn" onclick="app.editDictItem('${dict.id}', '${item.id}')">✏️</button><button class="icon-btn danger" onclick="app.deleteDictItem('${dict.id}', '${item.id}')">🗑️</button>` : ''}</div></div>`; }).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Элементы: ${dict.name}</div>${canEdit ? '<button class="add-btn" onclick="app.addDictItem(\''+dict.id+'\')">+ Элемент</button>' : ''}</div>${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}</div>`; } return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">📚 ${dict.name}</div><button class="back-btn" onclick="app.editingDictionary=null; app.render()">← Назад</button></div><div class="sub-tabs"><button class="sub-tab ${this.dictSubTab === 'items' ? 'active' : ''}" onclick="app.dictSubTab='items'; app.render()">Элементы (${dict.items.length})</button><button class="sub-tab ${this.dictSubTab === 'fields' ? 'active' : ''}" onclick="app.dictSubTab='fields'; app.render()">Поля (${dict.fields.length})</button></div>${subContent}</div>`; }
+      addDictionary() { this.showModal('Новый справочник', `<div class="form-group"><label>Название</label><input type="text" id="dictName"></div>`, () => { const n = document.getElementById('dictName').value.trim(); if(!n) return false; this.data.dictionaries.push({id:this.generateId(), name:n, fields:[{name:'Код', type:'text'}, {name:'Название', type:'text'}], items:[]}); this.saveData(); this.render(); this.notify('✅ Добавлено'); return true; }); }
+      editDictionary(id) { const d = this.getDictionary(id); this.showModal('Переименовать', `<div class="form-group"><label>Название</label><input type="text" id="dictName" value="${d.name}"></div>`, () => { const n = document.getElementById('dictName').value.trim(); if(!n) return false; d.name = n; this.saveData(); this.render(); this.notify('✅ Обновлено'); return true; }); }
+      deleteDictionary(id) { if(!confirm('Удалить?')) return; this.data.dictionaries = this.data.dictionaries.filter(d=>d.id!==id); this.saveData(); this.render(); this.notify('🗑️ Удалено'); }
+      addDictField(did) { const dict = this.getDictionary(did); const otherDicts = this.data.dictionaries.filter(d => d.id !== did).map(d => `<option value="${d.id}">${d.name}</option>`).join(''); this.showModal('Новое поле', `<div class="form-group"><label>Название</label><input type="text" id="fName"></div><div class="form-group"><label>Тип</label><select id="fType" onchange="document.getElementById('refDictGroup').style.display = this.value==='dictionary'?'block':'none'; document.getElementById('fRequiredGroup').style.display = this.value==='dictionary'?'block':'none';"><option value="text">Текст</option><option value="number">Число</option><option value="date">Дата</option><option value="dictionary">🔗 Ссылка</option></select></div><div class="form-group" id="refDictGroup" style="display:none;"><label>Справочник</label><select id="fRefDict">${otherDicts}</select></div><div class="form-group" id="fRequiredGroup" style="display:none;"><label><input type="checkbox" id="fRequired"> Обязательное</label></div>`, () => { const n = document.getElementById('fName').value.trim(); if(!n) return false; const type = document.getElementById('fType').value; const field = { name: n, type }; if (type === 'dictionary') { field.refDictId = document.getElementById('fRefDict').value; field.required = document.getElementById('fRequired').checked; } this.getDictionary(did).fields.push(field); this.saveData(); this.render(); this.notify('✅ Добавлено'); return true; }); }
+      deleteDictField(did, idx) { if(!confirm('Удалить?')) return; this.getDictionary(did).fields.splice(idx, 1); this.saveData(); this.render(); this.notify('🗑️ Удалено'); }
+      addDictItem(did) { const dict = this.getDictionary(did); let fieldsHtml = dict.fields.map(f => this.buildDictFieldInput(f, dict, null)).join(''); this.showModal(`Новый элемент: ${dict.name}`, fieldsHtml, () => { const values = {}; for (let f of dict.fields) { const val = document.getElementById(`val_${f.name.replace(/\s/g,'_')}`).value.trim(); if (!val && f.name === dict.fields[0].name) return false; if (!val && f.required) { this.notify(`"${f.name}" обязательно`, true); return false; } values[f.name] = val; } dict.items.push({id:this.generateId(), values}); this.saveData(); this.render(); this.notify('✅ Добавлен'); return true; }); }
+      editDictItem(did, iid) { const dict = this.getDictionary(did); const item = dict.items.find(i=>i.id===iid); let fieldsHtml = dict.fields.map(f => this.buildDictFieldInput(f, dict, item)).join(''); this.showModal(`Редактировать: ${dict.name}`, fieldsHtml, () => { for (let f of dict.fields) { const val = document.getElementById(`val_${f.name.replace(/\s/g,'_')}`).value.trim(); if (!val && f.required) { this.notify(`"${f.name}" обязательно`, true); return false; } item.values[f.name] = val; } this.saveData(); this.render(); this.notify('✅ Обновлено'); return true; }); }
+      buildDictFieldInput(f, dict, item) { const cur = item ? (item.values[f.name]||'') : ''; if (f.type === 'dictionary') { let opts; if (f.refDictId === 'self') opts = this.data.dictionaries.filter(d => d.id !== dict.id).map(d => `<option value="${d.id}" ${cur===d.id?'selected':''}>${d.name}</option>`).join(''); else { const refDict = this.getDictionary(f.refDictId); opts = refDict ? `<option value="">Выберите...</option>` + refDict.items.map(i => `<option value="${i.id}" ${cur===i.id?'selected':''}>${this.getItemLabel(i, refDict)}</option>`).join('') : `<option value="">—</option>`; } return `<div class="form-group"><label>${f.name}${f.required ? ' *' : ''}</label><select id="val_${f.name.replace(/\s/g,'_')}">${opts}</select></div>`; } const note = (dict.id === 'objects' && f.name === 'Код') ? '<div class="integration-note">Для интеграций</div>' : ''; return `<div class="form-group"><label>${f.name}${f.required ? ' *' : ''}</label><input type="${f.type}" id="val_${f.name.replace(/\s/g,'_')}" value="${cur}">${note}</div>`; }
+      deleteDictItem(did, iid) { if(!confirm('Удалить?')) return; this.getDictionary(did).items = this.getDictionary(did).items.filter(i=>i.id!==iid); this.saveData(); this.render(); this.notify('🗑️ Удалено'); }
+
+      // === РЕГИСТРЫ ===
+      renderRegisters(content) {
+        const stock = this.calculateStock();
+        const clients = [...new Set(stock.map(s => s.owner))].sort();
+        const blocks = [...new Set(stock.map(s => s.blockName))].sort();
+        const filtered = stock.filter(s => {
+          if (this.stockFilters.client && s.owner !== this.stockFilters.client) return false;
+          if (this.stockFilters.block && s.blockName !== this.stockFilters.block) return false;
+          if (this.stockFilters.search && !s.name.toLowerCase().includes(this.stockFilters.search.toLowerCase()) && !s.code.toLowerCase().includes(this.stockFilters.search.toLowerCase())) return false;
+          return true;
+        }).sort((a,b) => a.name.localeCompare(b.name));
+
+        content.innerHTML = `<div class="docs-container"><h1 class="page-title">Регистры</h1><p class="page-subtitle">Остатки грузов на складе</p>
+          <div class="docs-filters">
+            <div class="form-group"><label>Клиент</label><select onchange="app.setStockFilter('client', this.value)"><option value="">Все клиенты</option>${clients.map(c => `<option value="${c}" ${this.stockFilters.client===c?'selected':''}>${c}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Блок</label><select onchange="app.setStockFilter('block', this.value)"><option value="">Все блоки</option>${blocks.map(b => `<option value="${b}" ${this.stockFilters.block===b?'selected':''}>${b}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Поиск</label><input type="text" placeholder="Код или название..." value="${this.stockFilters.search}" oninput="app.setStockFilter('search', this.value)"></div>
+          </div>
+          ${filtered.length === 0 ? `<div class="empty-state"><div class="empty-state-icon">📭</div><p>Нет остатков</p></div>` : `<table class="docs-table"><thead><tr><th>Код груза</th><th>Название</th><th>Владелец</th><th>Блок</th><th>Остаток</th></tr></thead><tbody>${filtered.map(s => `<tr><td><span class="code-badge">${s.code}</span></td><td>${s.name}</td><td><span class="owner-badge">${s.owner}</span></td><td>${s.blockName}</td><td class="${s.qty > 0 ? 'stock-positive' : s.qty < 0 ? 'stock-negative' : 'stock-zero'}">${s.qty > 0 ? '+' : ''}${s.qty}</td></tr>`).join('')}</tbody></table>`}
+          <div style="margin-top: 16px; color: #64748b; font-size: 13px;">Позиций: <strong>${filtered.length}</strong> · Всего единиц: <strong>${filtered.reduce((s,i) => s + i.qty, 0)}</strong></div>
+        </div>`;
+      }
+      setStockFilter(key, value) { this.stockFilters[key] = value; this.render(); }
+
+      // === МОДАЛКА ===
+      showModal(title, contentHtml, onSave, onShow, readOnly = false) { const modal = document.getElementById('modal'); const modalContent = document.getElementById('modalContent'); const actionsHtml = readOnly ? `<div class="modal-actions"><button class="submit-btn" onclick="app.closeModal()">Закрыть</button></div>` : `<div class="modal-actions"><button class="cancel-btn" onclick="app.closeModal()">Отмена</button><button class="submit-btn" id="modalSaveBtn">Сохранить</button></div>`; modalContent.innerHTML = `<h3 class="modal-title">${title}</h3>${contentHtml}${actionsHtml}`; modalContent.classList.toggle('wide', title.startsWith('Документ ')); modal.classList.add('show'); if (!readOnly) document.getElementById('modalSaveBtn').onclick = () => { const r = onSave(); if (r !== false) this.closeModal(); }; if (onShow) onShow(); }
+      closeModal() { document.getElementById('modal').classList.remove('show'); this._pickerRender = null; }
+      notify(msg, isError = false) { const n = document.getElementById('notification'); n.textContent = msg; n.className = 'notification show' + (isError ? ' error' : ''); setTimeout(() => n.classList.remove('show'), 2500); }
+    }
+
+    const app = new App();
+    app.init();
+    document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') app.closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.target.id === 'scanner_source') app.handleScannerSourceEnter(e); if (e.target.id === 'scanner_item') app.handleScannerItemEnter(e); });
+  </script>
+</body>
+</html>
