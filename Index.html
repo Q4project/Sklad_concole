@@ -190,18 +190,6 @@
     .login-card .submit-btn { width: 100%; margin-top: 8px; padding: 14px; font-size: 16px; }
     .login-error { background: #fee2e2; color: #dc2626; padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; display: none; }
     .login-error.show { display: block; }
-    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    .dash-card { background: white; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0; }
-    .dash-card-label { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 8px; }
-    .dash-card-value { font-size: 32px; font-weight: 700; color: #1e293b; }
-    .dash-card-sub { font-size: 12px; color: #94a3b8; margin-top: 4px; }
-    .chart-container { background: white; border-radius: 12px; padding: 24px; border: 1px solid #e2e8f0; }
-    .chart-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
-    .chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 200px; padding-top: 20px; }
-    .chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-    .chart-bar { width: 100%; background: linear-gradient(to top, #3b82f6, #60a5fa); border-radius: 4px 4px 0 0; min-height: 4px; transition: all 0.3s; position: relative; }
-    .chart-bar-value { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: #1e293b; }
-    .chart-bar-label { font-size: 11px; color: #64748b; text-align: center; }
     .stock-positive { color: #166534; font-weight: 600; }
     .stock-zero { color: #94a3b8; }
     .stock-negative { color: #dc2626; font-weight: 600; }
@@ -248,7 +236,7 @@
       blocks_view: true, operations_view: true, operations_create: true,
       documents_view: true, documents_delete: false,
       dictionaries_view: true, dictionaries_edit: false,
-      registers_view: true, dashboard_view: true,
+      registers_view: true,
       settings_view: false, users_manage: false
     };
 
@@ -261,7 +249,6 @@
       dictionaries_view: '📚 Видеть справочники',
       dictionaries_edit: '✏️ Редактировать справочники',
       registers_view: '📊 Видеть регистры (остатки)',
-      dashboard_view: '📈 Видеть дашборд',
       settings_view: '⚙️ Видеть настройки',
       users_manage: '👥 Управлять пользователями'
     };
@@ -490,12 +477,10 @@
         const showDicts = this.hasPermission('dictionaries_view');
         const showSettings = this.hasPermission('settings_view');
         const showRegisters = this.hasPermission('registers_view');
-        const showDashboard = this.hasPermission('dashboard_view');
         app.innerHTML = `
           <header class="header">
             <div class="logo" onclick="app.goHome()">SKLAD</div>
             <div class="header-actions">
-              ${showDashboard ? `<button class="header-btn" id="btn-dash" onclick="app.showDashboard()">📈 Дашборд</button>` : ''}
               ${showDocs ? `<button class="header-btn" id="btn-docs" onclick="app.showDocuments()">📋 Документы</button>` : ''}
               ${showRegisters ? `<button class="header-btn" id="btn-reg" onclick="app.showRegisters()">📊 Регистры</button>` : ''}
               ${showDicts ? `<button class="header-btn" id="btn-dicts" onclick="app.showDictionaries()">📚 Справочники</button>` : ''}
@@ -515,33 +500,34 @@
       selectBlock(blockId) { this.currentBlock = blockId; this.currentView = 'operations'; this.render(); }
       showOperation(blockId, opId) { if (this.hasPermission('operations_create')) this.openTab(blockId, opId); }
       showHelp(blockId, opId, event) { if (event) event.stopPropagation(); const op = this.getOperation(blockId, opId); const content = op.help ? `<div class="help-content">${op.help}</div>` : `<div class="help-content help-empty">Справка не заполнена.</div>`; this.showModal(`❓ ${op.name}`, content, null, null, true); }
-      showDashboard() { this.currentView = 'dashboard'; this.render(); }
       showDocuments() { this.currentView = 'documents'; this.render(); }
       showDictionaries() { this.currentView = 'dictionaries'; this.editingDictionary = null; this.dictSubTab = 'items'; this.render(); }
       showRegisters() { this.currentView = 'registers'; this.render(); }
       showSettings() { this.currentView = 'settings'; this.settingsTab = 'blocks'; this.editingBlock = null; this.editingOperation = null; this.editingDictionary = null; this.editingUser = null; this.dictSubTab = 'items'; this.render(); }
-            async runTests() {
+      switchSettingsTab(tab) { this.settingsTab = tab; this.editingBlock = null; this.editingOperation = null; this.editingDictionary = null; this.editingUser = null; this.dictSubTab = 'items'; this.render(); }
+
+      async runTests() {
         const report = await TestRunner.runAll();
         this.showModal(`🧪 Автотесты (${report.passed}/${report.total})`, TestRunner.renderReport(report), null, null, true);
       }
-      switchSettingsTab(tab) { this.settingsTab = tab; this.editingBlock = null; this.editingOperation = null; this.editingDictionary = null; this.editingUser = null; this.dictSubTab = 'items'; this.render(); }
 
       updateHeaderButtons() {
-        ['btn-dash','btn-docs','btn-reg','btn-dicts','btn-settings'].forEach(id => {
+        ['btn-docs','btn-reg','btn-dicts','btn-settings'].forEach(id => {
           const el = document.getElementById(id); if (!el) return;
-          const viewMap = { 'btn-dash': 'dashboard', 'btn-docs': 'documents', 'btn-reg': 'registers', 'btn-dicts': 'dictionaries', 'btn-settings': 'settings' };
+          const viewMap = { 'btn-docs': 'documents', 'btn-reg': 'registers', 'btn-dicts': 'dictionaries', 'btn-settings': 'settings' };
           el.classList.toggle('active', this.currentView === viewMap[id]);
         });
       }
 
       render() {
+        if (TestRunner.active) return;
         if (this.currentView === 'login' || !this.currentUser) { if (this.currentView !== 'login') { this.currentView = 'login'; } this.renderLogin(); return; }
         this.renderMain(); this.updateHeaderButtons(); this.renderSidebar(); this.renderContent(); this.renderWorkbookTabs();
       }
 
       renderSidebar() {
         const sidebar = document.getElementById('sidebar');
-        if (['settings','documents','dictionaries','registers','dashboard'].includes(this.currentView)) { sidebar.innerHTML = `<div class="sidebar-title">Навигация</div><div class="block-item" onclick="app.goHome()"><span class="block-name">← К блокам склада</span></div>`; return; }
+        if (['settings','documents','dictionaries','registers'].includes(this.currentView)) { sidebar.innerHTML = `<div class="sidebar-title">Навигация</div><div class="block-item" onclick="app.goHome()"><span class="block-name">← К блокам склада</span></div>`; return; }
         let html = '<div class="sidebar-title">Блоки склада</div>';
         this.data.blocks.forEach(block => { const active = block.id === this.currentBlock ? 'active' : ''; html += `<div class="block-item ${active}" onclick="app.selectBlock('${block.id}')"><span class="block-name">${block.name}</span><span class="block-count">${block.operations.length}</span></div>`; });
         sidebar.innerHTML = html;
@@ -549,34 +535,13 @@
 
       renderContent() {
         const content = document.getElementById('content');
-        if (this.currentView === 'blocks' || this.currentView === 'dashboard') this.renderDashboard(content);
+        if (this.currentView === 'blocks') content.innerHTML = `<h1 class="page-title">Добро пожаловать, ${this.currentUser.name}!</h1><p class="page-subtitle">Выберите блок склада слева</p><div class="empty-state"><div class="empty-state-icon">📦</div><p>Выберите блок склада в меню слева</p></div>`;
         else if (this.currentView === 'operations') this.renderOperations(content);
         else if (this.currentView === 'form') this.renderForm(content);
         else if (this.currentView === 'settings') this.renderSettings(content);
         else if (this.currentView === 'documents') this.renderDocuments(content);
         else if (this.currentView === 'dictionaries') this.renderDictionariesView(content);
         else if (this.currentView === 'registers') this.renderRegisters(content);
-      }
-
-      renderDashboard(content) {
-        const stock = this.calculateStock();
-        const today = new Date().toISOString().split('T')[0];
-        const todayDocs = this.data.documents.filter(d => d.date.startsWith(today));
-        const prToday = todayDocs.filter(d => d.type === 'PR').length;
-        const pdToday = todayDocs.filter(d => d.type === 'PD').length;
-        const totalCargo = stock.reduce((sum, s) => sum + s.qty, 0);
-        const activeClients = new Set(stock.filter(s => s.qty > 0).map(s => s.owner)).size;
-        const days = [];
-        for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const dateStr = d.toISOString().split('T')[0]; const count = this.data.documents.filter(doc => doc.date.startsWith(dateStr) && doc.type === 'PR').length; days.push({ label: d.toLocaleDateString('ru-RU', { day:'2-digit', month:'2-digit' }), count }); }
-        const maxCount = Math.max(...days.map(d => d.count), 1);
-        content.innerHTML = `<h1 class="page-title">Дашборд</h1><p class="page-subtitle">Обзор склада за сегодня</p>
-          <div class="dashboard-grid">
-            <div class="dash-card"><div class="dash-card-label">Приёмки сегодня</div><div class="dash-card-value">${prToday}</div><div class="dash-card-sub">документов PR</div></div>
-            <div class="dash-card"><div class="dash-card-label">Списания сегодня</div><div class="dash-card-value">${pdToday}</div><div class="dash-card-sub">документов PD</div></div>
-            <div class="dash-card"><div class="dash-card-label">Грузов на складе</div><div class="dash-card-value">${totalCargo}</div><div class="dash-card-sub">единиц</div></div>
-            <div class="dash-card"><div class="dash-card-label">Активных клиентов</div><div class="dash-card-value">${activeClients}</div><div class="dash-card-sub">с грузами на складе</div></div>
-          </div>
-          <div class="chart-container"><div class="chart-title">📊 Приёмки за последние 7 дней</div><div class="chart-bars">${days.map(d => `<div class="chart-bar-group"><div class="chart-bar" style="height: ${(d.count / maxCount) * 100}%"><span class="chart-bar-value">${d.count}</span></div><div class="chart-bar-label">${d.label}</div></div>`).join('')}</div></div>`;
       }
 
       renderOperations(content) {
@@ -835,47 +800,42 @@
       }
       setStockFilter(key, value) { this.stockFilters[key] = value; this.render(); }
 
-      showModal(title, contentHtml, onSave, onShow, readOnly = false) { const modal = document.getElementById('modal'); const modalContent = document.getElementById('modalContent'); const actionsHtml = readOnly ? `<div class="modal-actions"><button class="submit-btn" onclick="app.closeModal()">Закрыть</button></div>` : `<div class="modal-actions"><button class="cancel-btn" onclick="app.closeModal()">Отмена</button><button class="submit-btn" id="modalSaveBtn">Сохранить</button></div>`; modalContent.innerHTML = `<h3 class="modal-title">${title}</h3>${contentHtml}${actionsHtml}`; modalContent.classList.toggle('wide', title.startsWith('Документ ')); modal.classList.add('show'); if (!readOnly) document.getElementById('modalSaveBtn').onclick = () => { const r = onSave(); if (r !== false) this.closeModal(); }; if (onShow) onShow(); }
+      showModal(title, contentHtml, onSave, onShow, readOnly = false) { const modal = document.getElementById('modal'); const modalContent = document.getElementById('modalContent'); const actionsHtml = readOnly ? `<div class="modal-actions"><button class="submit-btn" onclick="app.closeModal()">Закрыть</button></div>` : `<div class="modal-actions"><button class="cancel-btn" onclick="app.closeModal()">Отмена</button><button class="submit-btn" id="modalSaveBtn">Сохранить</button></div>`; modalContent.innerHTML = `<h3 class="modal-title">${title}</h3>${contentHtml}${actionsHtml}`; modalContent.classList.toggle('wide', title.startsWith('Документ ') || title.startsWith('🧪')); modal.classList.add('show'); if (!readOnly) document.getElementById('modalSaveBtn').onclick = () => { const r = onSave(); if (r !== false) this.closeModal(); }; if (onShow) onShow(); }
       closeModal() { document.getElementById('modal').classList.remove('show'); this._pickerRender = null; }
       notify(msg, isError = false) { const n = document.getElementById('notification'); n.textContent = msg; n.className = 'notification show' + (isError ? ' error' : ''); setTimeout(() => n.classList.remove('show'), 2500); }
     }
-    // === АВТОТЕСТИРОВАНИЕ ===
+
+    // === АВТОТЕСТЫ ===
     const TestRunner = {
+      active: false,
       results: [],
       currentSuite: '',
 
-      async describe(name, fn) {
-  this.currentSuite = name;
-  await fn();
-  this.currentSuite = '';
-},
-
-async it(name, fn) {
-  try {
-    await fn();
-    this.results.push({ suite: this.currentSuite, name, passed: true });
-  } catch(e) {
-    this.results.push({ suite: this.currentSuite, name, passed: false, error: e.message });
-  }
-},
-
-      assert(condition, message) {
-        if (!condition) throw new Error(message || 'Assertion failed');
+      async describe(name, fn) { this.currentSuite = name; await fn(); this.currentSuite = ''; },
+      async it(name, fn) {
+        try { await fn(); this.results.push({ suite: this.currentSuite, name, passed: true }); }
+        catch(e) { this.results.push({ suite: this.currentSuite, name, passed: false, error: e.message }); }
       },
+      assert(condition, message) { if (!condition) throw new Error(message || 'Assertion failed'); },
+      assertEqual(actual, expected, message) { if (actual !== expected) throw new Error(message || `Expected "${expected}", got "${actual}"`); },
+      assertIncludes(str, substr, message) { if (!String(str).includes(substr)) throw new Error(message || `"${str}" does not include "${substr}"`); },
 
-      assertEqual(actual, expected, message) {
-        if (actual !== expected) throw new Error(message || `Expected "${expected}", got "${actual}"`);
-      },
-
-      assertIncludes(str, substr, message) {
-        if (!String(str).includes(substr)) throw new Error(message || `"${str}" does not include "${substr}"`);
+      createTestApp() {
+        const app = new App();
+        app.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        app.render = () => {};
+        app.saveData = () => {};
+        app.scheduleSave = () => {};
+        app.notify = () => {};
+        app.currentUser = { id: 'admin', login: 'admin', name: 'Админ', role: 'admin', permissions: { all: true } };
+        return app;
       },
 
       async runAll() {
+        this.active = true;
         this.results = [];
         const t0 = performance.now();
 
-        // === 1. СТРУКТУРА ДАННЫХ ===
         this.describe('Структура данных', () => {
           this.it('DEFAULT_DATA содержит все обязательные разделы', () => {
             this.assert(DEFAULT_DATA.blocks, 'Нет blocks');
@@ -885,13 +845,11 @@ async it(name, fn) {
             this.assert(DEFAULT_DATA.docCounters, 'Нет docCounters');
             this.assert(DEFAULT_DATA.tabs !== undefined, 'Нет tabs');
           });
-
           this.it('Справочник "Объекты" содержит 6 типов', () => {
             const objects = DEFAULT_DATA.dictionaries.find(d => d.id === 'objects');
             this.assert(objects, 'Нет справочника Объекты');
-            this.assertEqual(objects.items.length, 6, `Ожидалось 6 типов, получено ${objects.items.length}`);
+            this.assertEqual(objects.items.length, 6);
           });
-
           this.it('Справочник "Клиенты" содержит "Неизвестный клиент"', () => {
             const clients = DEFAULT_DATA.dictionaries.find(d => d.id === 'clients');
             this.assert(clients, 'Нет справочника Клиенты');
@@ -899,7 +857,6 @@ async it(name, fn) {
             this.assert(unknown, 'Нет "Неизвестный клиент"');
             this.assertEqual(unknown.values['Код'], 'UNKNOWN');
           });
-
           this.it('Операция "Прием на склад" имеет поля scanner и scannerItems', () => {
             const main = DEFAULT_DATA.blocks.find(b => b.id === 'main');
             const receiving = main.operations.find(o => o.id === 'receiving');
@@ -909,101 +866,86 @@ async it(name, fn) {
             const items = receiving.fields.find(f => f.type === 'scannerItems');
             this.assert(src, 'Нет поля scanner');
             this.assert(items, 'Нет поля scannerItems');
-            this.assert(src.modes.includes('scan'), 'scanner без режима scan');
-            this.assert(src.modes.includes('select'), 'scanner без режима select');
+            this.assert(src.modes.includes('scan'));
+            this.assert(src.modes.includes('select'));
           });
         });
 
-        // === 2. АВТОРИЗАЦИЯ ===
-        this.describe('Авторизация и пароли', async () => {
-          this.it('Хеширование пароля работает детерминированно', async () => {
+        this.describe('Авторизация и пароли', () => {
+          this.it('Хеширование детерминированно', async () => {
             const h1 = await hashPassword('admin123');
             const h2 = await hashPassword('admin123');
-            this.assertEqual(h1, h2, 'Хеши одного пароля разные');
-            this.assert(h1.length === 64, `Длина хеша ${h1.length}, ожидалось 64`);
+            this.assertEqual(h1, h2);
+            this.assertEqual(h1.length, 64);
           });
-
           this.it('Разные пароли дают разные хеши', async () => {
             const h1 = await hashPassword('admin123');
             const h2 = await hashPassword('user123');
-            this.assert(h1 !== h2, 'Хеши разных паролей совпали');
+            this.assert(h1 !== h2);
           });
-
-         this.it('Пользователи создаются при первом запуске', async () => {
-  const testApp = new App();
-  testApp.data = await testApp.loadData();
-  this.assert(testApp.data.users.length >= 2, `Ожидалось 2+ пользователей, получено ${testApp.data.users.length}`);
-  const admin = testApp.data.users.find(u => u.login === 'admin');
-  const user = testApp.data.users.find(u => u.login === 'user');
-  this.assert(admin, 'Нет пользователя admin');
-  this.assert(user, 'Нет пользователя user');
-  this.assertEqual(admin.role, 'admin');
-  this.assertEqual(user.role, 'user');
-});
+          this.it('Пользователи создаются при первом запуске', async () => {
+            const app = new App();
+            app.data = await app.loadData();
+            this.assert(app.data.users.length >= 2, `Ожидалось 2+ пользователей, получено ${app.data.users.length}`);
+            const admin = app.data.users.find(u => u.login === 'admin');
+            const user = app.data.users.find(u => u.login === 'user');
+            this.assert(admin, 'Нет пользователя admin');
+            this.assert(user, 'Нет пользователя user');
+            this.assertEqual(admin.role, 'admin');
+            this.assertEqual(user.role, 'user');
+          });
         });
 
-        // === 3. ПРАВА ДОСТУПА ===
-        this.describe('Права доступа', async () => {
-  this.it('Админ имеет все права', async () => {
-    const testApp = new App();
-    testApp.data = await testApp.loadData();
-    const admin = testApp.data.users.find(u => u.login === 'admin');
-    this.assert(admin, 'Админ не найден');
-    this.assert(admin.permissions.all === true, 'У админа нет флага all');
-  });
+        this.describe('Права доступа', () => {
+          this.it('Админ имеет все права', async () => {
+            const app = new App();
+            app.data = await app.loadData();
+            const admin = app.data.users.find(u => u.login === 'admin');
+            this.assert(admin, 'Админ не найден');
+            this.assert(admin.permissions.all === true, 'У админа нет флага all');
+          });
+          this.it('Пользователь имеет ограниченные права', async () => {
+            const app = new App();
+            app.data = await app.loadData();
+            const user = app.data.users.find(u => u.login === 'user');
+            this.assert(user, 'Пользователь не найден');
+            this.assert(user.permissions.blocks_view === true);
+            this.assert(user.permissions.operations_create === true);
+            this.assert(user.permissions.documents_delete === false);
+            this.assert(user.permissions.settings_view === false);
+            this.assert(user.permissions.users_manage === false);
+          });
+        });
 
-  this.it('Пользователь имеет ограниченные права', async () => {
-    const testApp = new App();
-    testApp.data = await testApp.loadData();
-    const user = testApp.data.users.find(u => u.login === 'user');
-    this.assert(user, 'Пользователь не найден');
-    this.assert(user.permissions.blocks_view === true, 'Пользователь не видит блоки');
-    this.assert(user.permissions.operations_create === true, 'Пользователь не может создавать документы');
-    this.assert(user.permissions.documents_delete === false, 'Пользователь может удалять документы');
-    this.assert(user.permissions.settings_view === false, 'Пользователь видит настройки');
-    this.assert(user.permissions.users_manage === false, 'Пользователь управляет пользователями');
-  });
-});
-
-        // === 4. ПАРСИНГ ШТРИХ-КОДОВ ===
         this.describe('Парсинг штрих-кодов', () => {
-          const app = new App();
-          app.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          const app = this.createTestApp();
+          const couriers = app.getDictionary('couriers');
+          couriers.items.push({ id: 'test_c1', values: { 'Код': '001', 'ФИО': 'Иванов', 'Телефон': '' } });
 
           this.it('Парсит корректный код #K#001', () => {
-            // Сначала добавим курьера для теста
-            const couriers = app.getDictionary('couriers');
-            couriers.items.push({ id: 'test_c1', values: { 'Код': '001', 'ФИО': 'Иванов', 'Телефон': '' } });
             const result = app.parseCode('#K#001');
-            this.assert(!result.error, `Ошибка парсинга: ${result.error}`);
+            this.assert(!result.error, `Ошибка: ${result.error}`);
             this.assertEqual(result.code, '001');
             this.assertEqual(result.objType.values['Название'], 'Курьер');
           });
-
-          this.it('Возвращает ошибку для неверного формата', () => {
+          this.it('Ошибка для неверного формата', () => {
             const result = app.parseCode('неверныйкод');
-            this.assert(result.error, 'Должна быть ошибка');
+            this.assert(result.error);
           });
-
-          this.it('Возвращает ошибку для незарегистрированного префикса', () => {
+          this.it('Ошибка для незарегистрированного префикса', () => {
             const result = app.parseCode('#XX#123');
-            this.assert(result.error, 'Должна быть ошибка');
+            this.assert(result.error);
             this.assertIncludes(result.error, 'не зарегистрирован');
           });
-
-          this.it('Возвращает ошибку для несуществующего кода', () => {
+          this.it('Ошибка для несуществующего кода', () => {
             const result = app.parseCode('#K#999');
-            this.assert(result.error, 'Должна быть ошибка');
+            this.assert(result.error);
             this.assertIncludes(result.error, 'не найден');
           });
         });
 
-        // === 5. CRUD ОПЕРАЦИИ ===
         this.describe('CRUD операции', () => {
-          const app = new App();
-          app.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-          app.currentUser = { role: 'admin', permissions: { all: true } };
-
+          const app = this.createTestApp();
           this.it('Создание и удаление блока', () => {
             const initial = app.data.blocks.length;
             app.data.blocks.push({ id: 'test_b', name: 'Тест', operations: [] });
@@ -1011,7 +953,6 @@ async it(name, fn) {
             app.data.blocks = app.data.blocks.filter(b => b.id !== 'test_b');
             this.assertEqual(app.data.blocks.length, initial);
           });
-
           this.it('Добавление элемента в справочник', () => {
             const cargos = app.getDictionary('cargos');
             const initial = cargos.items.length;
@@ -1021,20 +962,16 @@ async it(name, fn) {
           });
         });
 
-        // === 6. СВЯЗКА ГРУЗ-КЛИЕНТ ===
         this.describe('Связка груз-клиент', () => {
-          const app = new App();
-          app.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-
+          const app = this.createTestApp();
           this.it('Поле "Клиент" в справочнике "Грузы" обязательное', () => {
             const cargos = app.getDictionary('cargos');
             const clientField = cargos.fields.find(f => f.name === 'Клиент');
-            this.assert(clientField, 'Нет поля Клиент в Грузах');
+            this.assert(clientField, 'Нет поля Клиент');
             this.assertEqual(clientField.type, 'dictionary');
             this.assertEqual(clientField.refDictId, 'clients');
-            this.assert(clientField.required === true, 'Поле Клиент не обязательное');
+            this.assert(clientField.required === true);
           });
-
           this.it('getDictFieldValue возвращает имя клиента', () => {
             const cargos = app.getDictionary('cargos');
             const clients = app.getDictionary('clients');
@@ -1044,149 +981,100 @@ async it(name, fn) {
             const clientField = cargos.fields.find(f => f.name === 'Клиент');
             const name = app.getDictFieldValue(cargo, clientField);
             this.assertEqual(name, 'ООО Тест');
-            // Очистка
             cargos.items = cargos.items.filter(i => i.id !== 'g_test');
             clients.items = clients.items.filter(i => i.id !== 'c_test');
           });
         });
 
-        // === 7. ДОКУМЕНТЫ И ОСТАТКИ ===
         this.describe('Документы и остатки', () => {
-          const app = new App();
-          app.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-          app.currentUser = { id: 'admin', name: 'Админ', role: 'admin', permissions: { all: true } };
-
-          this.it('generateDocNumber создаёт номер формата PR-YYYY-NNNN', () => {
+          const app = this.createTestApp();
+          this.it('generateDocNumber: формат PR-YYYY-NNNN', () => {
             const num = app.generateDocNumber('PR');
             this.assert(/^PR-\d{4}-\d{4}$/.test(num), `Неверный формат: ${num}`);
           });
-
           this.it('calculateStock: PR увеличивает остаток', () => {
-            app.data.documents = [];
-            app.data.documents.push({
-              type: 'PR', blockId: 'main', blockName: 'Основной склад',
-              items: [{ code: 'G1', name: 'Груз1', owner: 'Клиент1' }]
-            });
+            app.data.documents = [{ type: 'PR', blockId: 'main', blockName: 'Основной склад', items: [{ code: 'G1', name: 'Груз1', owner: 'Клиент1' }] }];
             const stock = app.calculateStock();
             this.assertEqual(stock.length, 1);
             this.assertEqual(stock[0].qty, 1);
           });
-
           this.it('calculateStock: PD уменьшает остаток', () => {
-            app.data.documents.push({
-              type: 'PD', blockId: 'main', blockName: 'Основной склад',
-              items: [{ code: 'G1', name: 'Груз1', owner: 'Клиент1' }]
-            });
+            app.data.documents.push({ type: 'PD', blockId: 'main', blockName: 'Основной склад', items: [{ code: 'G1', name: 'Груз1', owner: 'Клиент1' }] });
             const stock = app.calculateStock();
             this.assertEqual(stock[0].qty, 0);
           });
-
-          this.it('calculateStock: отрицательный остаток при превышении', () => {
-            app.data.documents.push({
-              type: 'PD', blockId: 'main', blockName: 'Основной склад',
-              items: [{ code: 'G1', name: 'Груз1', owner: 'Клиент1' }]
-            });
+          this.it('calculateStock: отрицательный остаток', () => {
+            app.data.documents.push({ type: 'PD', blockId: 'main', blockName: 'Основной склад', items: [{ code: 'G1', name: 'Груз1', owner: 'Клиент1' }] });
             const stock = app.calculateStock();
             this.assertEqual(stock[0].qty, -1);
           });
         });
 
-        // === 8. ЗАЩИТА ОТ ДУБЛЕЙ ===
         this.describe('Защита от дублей', () => {
-          const app = new App();
-          app.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-          app.currentUser = { id: 'admin', name: 'Админ', role: 'admin', permissions: { all: true } };
-
-          this.it('pushItem блокирует повторную приёмку груза на складе', () => {
-            // Создаём документ приёмки
-            app.data.documents = [{
-              type: 'PR', blockId: 'main', blockName: 'Основной склад',
-              items: [{ code: 'DUP1', name: 'Дубль', owner: 'Клиент' }]
-            }];
-            // Создаём вкладку и состояние
-            app.data.tabs = [{
-              id: 't1', blockId: 'main', opId: 'receiving',
-              scannerState: { source: { objType: { values: { 'Название': 'Курьер' }}, dict: { fields: [{name:'Код'}], id: 'couriers' }, item: { values: { 'Код': 'K1' }}, code: 'K1' }, sourceError: null, items: [], itemError: null }
-            }];
+          const app = this.createTestApp();
+          this.it('pushItem блокирует повторную приёмку', () => {
+            app.data.documents = [{ type: 'PR', blockId: 'main', blockName: 'Основной склад', items: [{ code: 'DUP1', name: 'Дубль', owner: 'Клиент' }] }];
+            app.data.tabs = [{ id: 't1', blockId: 'main', opId: 'receiving', scannerState: { source: { objType: { values: { 'Название': 'Курьер', 'Префикс': '#K#' } }, dict: { fields: [{name:'Код'}], id: 'couriers' }, item: { values: { 'Код': 'K1' } }, code: 'K1' }, sourceError: null, items: [], itemError: null } }];
             app.data.activeTabId = 't1';
-            // Пытаемся добавить тот же груз
             const cargos = app.getDictionary('cargos');
             cargos.items.push({ id: 'dup_g', values: { 'Код': 'DUP1', 'Название': 'Дубль', 'Вес (кг)': 1, 'Клиент': UNKNOWN_CLIENT_ID } });
-            const result = { dict: cargos, item: cargos.items.find(i => i.id === 'dup_g'), objType: { values: { 'Префикс': '#GM#', 'Название': 'Груз' }}, code: 'DUP1' };
+            const result = { dict: cargos, item: cargos.items.find(i => i.id === 'dup_g'), objType: { values: { 'Префикс': '#GM#', 'Название': 'Груз' } }, code: 'DUP1' };
             app.pushItem(result);
             const st = app.getScannerState();
-            this.assert(st.itemError, 'Должна быть ошибка дубля');
+            this.assert(st.itemError, 'Должна быть ошибка');
             this.assertIncludes(st.itemError, 'уже на складе');
-            this.assertEqual(st.items.length, 0, 'Груз не должен добавиться');
-            // Очистка
-            cargos.items = cargos.items.filter(i => i.id !== 'dup_g');
+            this.assertEqual(st.items.length, 0);
           });
         });
 
-        const t1 = performance.now();
-        const duration = Math.round(t1 - t0);
+        const duration = Math.round(performance.now() - t0);
         const passed = this.results.filter(r => r.passed).length;
         const failed = this.results.filter(r => !r.passed).length;
+        this.active = false;
         return { results: this.results, passed, failed, total: this.results.length, duration };
       },
 
       renderReport(report) {
         const groups = {};
-        report.results.forEach(r => {
-          if (!groups[r.suite]) groups[r.suite] = [];
-          groups[r.suite].push(r);
-        });
+        report.results.forEach(r => { if (!groups[r.suite]) groups[r.suite] = []; groups[r.suite].push(r); });
         let html = `<div style="margin-bottom: 20px; padding: 16px; background: ${report.failed === 0 ? '#f0fdf4' : '#fef2f2'}; border-radius: 8px; border: 1px solid ${report.failed === 0 ? '#10b981' : '#ef4444'};">
-          <div style="font-size: 24px; font-weight: 700; color: ${report.failed === 0 ? '#10b981' : '#ef4444'};">
-            ${report.failed === 0 ? '✅ Все тесты пройдены' : `❌ ${report.failed} из ${report.total} тестов провалились`}
+          <div style="font-size: 20px; font-weight: 700; color: ${report.failed === 0 ? '#10b981' : '#ef4444'};">
+            ${report.failed === 0 ? '✅ Все тесты пройдены' : `❌ ${report.failed} из ${report.total} провалились`}
           </div>
-          <div style="margin-top: 8px; color: #475569;">
+          <div style="margin-top: 8px; color: #475569; font-size: 13px;">
             Пройдено: <strong>${report.passed}</strong> · Провалено: <strong>${report.failed}</strong> · Время: <strong>${report.duration} мс</strong>
           </div>
         </div>`;
-
         Object.keys(groups).forEach(suite => {
-          const suitePassed = groups[suite].every(r => r.passed);
+          const ok = groups[suite].every(r => r.passed);
           html += `<div style="margin-bottom: 16px; background: white; border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden;">
-            <div style="padding: 12px 16px; background: ${suitePassed ? '#f0fdf4' : '#fef2f2'}; font-weight: 600; color: ${suitePassed ? '#166534' : '#991b1b'}; border-bottom: 1px solid #e2e8f0;">
-              ${suitePassed ? '✅' : '❌'} ${suite}
-            </div>
-            <div>`;
+            <div style="padding: 12px 16px; background: ${ok ? '#f0fdf4' : '#fef2f2'}; font-weight: 600; color: ${ok ? '#166534' : '#991b1b'}; border-bottom: 1px solid #e2e8f0;">${ok ? '✅' : '❌'} ${suite}</div><div>`;
           groups[suite].forEach(r => {
             html += `<div style="padding: 10px 16px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: flex-start; gap: 10px; font-size: 14px;">
-              <span style="font-size: 16px;">${r.passed ? '✅' : '❌'}</span>
-              <div style="flex: 1;">
-                <div style="color: #1e293b;">${r.name}</div>
-                ${!r.passed ? `<div style="margin-top: 4px; padding: 8px; background: #fef2f2; border-radius: 4px; color: #991b1b; font-family: monospace; font-size: 12px;">${r.error}</div>` : ''}
-              </div>
-            </div>`;
+              <span>${r.passed ? '✅' : '❌'}</span>
+              <div style="flex: 1;"><div>${r.name}</div>
+              ${!r.passed ? `<div style="margin-top: 4px; padding: 8px; background: #fef2f2; border-radius: 4px; color: #991b1b; font-family: monospace; font-size: 12px;">${r.error}</div>` : ''}
+              </div></div>`;
           });
           html += `</div></div>`;
         });
-
         return html;
       }
     };
 
-    // Обработка ?test=1 в URL
+    // === ЗАПУСК ===
     if (window.location.search.includes('test=1')) {
-      window.addEventListener('load', async () => {
-        document.body.innerHTML = '<div style="padding: 32px; max-width: 900px; margin: 0 auto;"><h1 style="margin-bottom: 24px;">🧪 Автотесты SKLAD</h1><div id="testReport">Запуск тестов...</div><button onclick="location.href=location.pathname" style="margin-top: 20px; padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer;">Вернуться к приложению</button></div>';
-        const app = new App();
-        app.data = await app.loadData();
+      document.body.innerHTML = '<div style="padding: 32px; max-width: 900px; margin: 0 auto;"><h1 style="margin-bottom: 24px;">🧪 Автотесты SKLAD</h1><div id="testReport">Запуск тестов...</div><button onclick="location.href=location.pathname" style="margin-top: 20px; padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 8px; cursor: pointer;">Вернуться к приложению</button></div>';
+      (async () => {
         const report = await TestRunner.runAll();
         document.getElementById('testReport').innerHTML = TestRunner.renderReport(report);
-      });
+      })();
     } else {
       const app = new App();
       app.init();
       document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') app.closeModal(); });
       document.addEventListener('keydown', (e) => { if (e.target.id === 'scanner_source') app.handleScannerSourceEnter(e); if (e.target.id === 'scanner_item') app.handleScannerItemEnter(e); });
     }
-    const app = new App();
-    app.init();
-    document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') app.closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.target.id === 'scanner_source') app.handleScannerSourceEnter(e); if (e.target.id === 'scanner_item') app.handleScannerItemEnter(e); });
   </script>
 </body>
 </html>
