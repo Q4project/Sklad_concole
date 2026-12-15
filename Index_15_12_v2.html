@@ -844,20 +844,20 @@
       results: [],
       currentSuite: '',
 
-      describe(name, fn) {
-        this.currentSuite = name;
-        fn();
-        this.currentSuite = '';
-      },
+      async describe(name, fn) {
+  this.currentSuite = name;
+  await fn();
+  this.currentSuite = '';
+},
 
-      it(name, fn) {
-        try {
-          fn();
-          this.results.push({ suite: this.currentSuite, name, passed: true });
-        } catch(e) {
-          this.results.push({ suite: this.currentSuite, name, passed: false, error: e.message });
-        }
-      },
+async it(name, fn) {
+  try {
+    await fn();
+    this.results.push({ suite: this.currentSuite, name, passed: true });
+  } catch(e) {
+    this.results.push({ suite: this.currentSuite, name, passed: false, error: e.message });
+  }
+},
 
       assert(condition, message) {
         if (!condition) throw new Error(message || 'Assertion failed');
@@ -929,33 +929,41 @@
             this.assert(h1 !== h2, 'Хеши разных паролей совпали');
           });
 
-          this.it('Пользователи создаются при первом запуске', () => {
-            this.assert(DEFAULT_DATA.users.length >= 2, `Ожидалось 2+ пользователей, получено ${DEFAULT_DATA.users.length}`);
-            const admin = DEFAULT_DATA.users.find(u => u.login === 'admin');
-            const user = DEFAULT_DATA.users.find(u => u.login === 'user');
-            this.assert(admin, 'Нет пользователя admin');
-            this.assert(user, 'Нет пользователя user');
-            this.assertEqual(admin.role, 'admin');
-            this.assertEqual(user.role, 'user');
-          });
+         this.it('Пользователи создаются при первом запуске', async () => {
+  const testApp = new App();
+  testApp.data = await testApp.loadData();
+  this.assert(testApp.data.users.length >= 2, `Ожидалось 2+ пользователей, получено ${testApp.data.users.length}`);
+  const admin = testApp.data.users.find(u => u.login === 'admin');
+  const user = testApp.data.users.find(u => u.login === 'user');
+  this.assert(admin, 'Нет пользователя admin');
+  this.assert(user, 'Нет пользователя user');
+  this.assertEqual(admin.role, 'admin');
+  this.assertEqual(user.role, 'user');
+});
         });
 
         // === 3. ПРАВА ДОСТУПА ===
-        this.describe('Права доступа', () => {
-          this.it('Админ имеет все права', () => {
-            const admin = DEFAULT_DATA.users.find(u => u.login === 'admin');
-            this.assert(admin.permissions.all === true, 'У админа нет флага all');
-          });
+        this.describe('Права доступа', async () => {
+  this.it('Админ имеет все права', async () => {
+    const testApp = new App();
+    testApp.data = await testApp.loadData();
+    const admin = testApp.data.users.find(u => u.login === 'admin');
+    this.assert(admin, 'Админ не найден');
+    this.assert(admin.permissions.all === true, 'У админа нет флага all');
+  });
 
-          this.it('Пользователь имеет ограниченные права', () => {
-            const user = DEFAULT_DATA.users.find(u => u.login === 'user');
-            this.assert(user.permissions.blocks_view === true, 'Пользователь не видит блоки');
-            this.assert(user.permissions.operations_create === true, 'Пользователь не может создавать документы');
-            this.assert(user.permissions.documents_delete === false, 'Пользователь может удалять документы');
-            this.assert(user.permissions.settings_view === false, 'Пользователь видит настройки');
-            this.assert(user.permissions.users_manage === false, 'Пользователь управляет пользователями');
-          });
-        });
+  this.it('Пользователь имеет ограниченные права', async () => {
+    const testApp = new App();
+    testApp.data = await testApp.loadData();
+    const user = testApp.data.users.find(u => u.login === 'user');
+    this.assert(user, 'Пользователь не найден');
+    this.assert(user.permissions.blocks_view === true, 'Пользователь не видит блоки');
+    this.assert(user.permissions.operations_create === true, 'Пользователь не может создавать документы');
+    this.assert(user.permissions.documents_delete === false, 'Пользователь может удалять документы');
+    this.assert(user.permissions.settings_view === false, 'Пользователь видит настройки');
+    this.assert(user.permissions.users_manage === false, 'Пользователь управляет пользователями');
+  });
+});
 
         // === 4. ПАРСИНГ ШТРИХ-КОДОВ ===
         this.describe('Парсинг штрих-кодов', () => {
