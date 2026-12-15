@@ -16,22 +16,22 @@
     .header-actions { display: flex; gap: 12px; align-items: center; }
     .header-btn { border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; background: #f1f5f9; color: #475569; }
     .header-btn:hover { background: #e2e8f0; }
-    .header-btn.active { background: #d48484; color: white; }
+    .header-btn.active { background: #475569; color: white; }
     .user-info { display: flex; align-items: center; gap: 12px; padding-left: 12px; border-left: 1px solid #e2e8f0; }
     .user-name { font-size: 14px; font-weight: 500; color: #475569; }
     .user-role { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
-    .logout-btn { background: #fee2e2; color: #d48484; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
-    .logout-btn:hover { background: #fecaca; }
+    .logout-btn { background: #f1f5f9; color: #475569; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+    .logout-btn:hover { background: #e2e8f0; }
     .layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
     .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 24px 16px; overflow-y: auto; flex-shrink: 0; }
     .sidebar-title { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; padding: 0 12px; margin-bottom: 12px; }
     .block-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; margin-bottom: 4px; }
     .block-item:hover { background: #f8fafc; }
-    .block-item.active { background: #fff1f0; }
+    .block-item.active { background: #f1f5f9; }
     .block-name { font-size: 15px; font-weight: 500; color: #1e293b; }
-    .block-item.active .block-name { color: #d48484; }
+    .block-item.active .block-name { color: #475569; }
     .block-count { background: #f1f5f9; color: #64748b; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 500; }
-    .block-item.active .block-count { background: #fee2e2; color: #d48484; }
+    .block-item.active .block-count { background: #e2e8f0; color: #475569; }
     .content { flex: 1; padding: 32px; overflow-y: auto; min-height: 0; }
     .page-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
     .page-subtitle { color: #64748b; margin-bottom: 32px; font-size: 15px; }
@@ -40,11 +40,11 @@
     .operations-count { background: #f1f5f9; padding: 6px 14px; border-radius: 20px; font-size: 13px; color: #64748b; }
     .operations-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
     .operation-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; cursor: pointer; transition: all 0.2s; position: relative; }
-    .operation-card:hover { border-color: #d48484; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1); transform: translateY(-2px); }
-    .operation-icon { width: 44px; height: 44px; background: #fff1f0; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; }
+    .operation-card:hover { border-color: #475569; box-shadow: 0 4px 12px rgba(71, 85, 105, 0.1); transform: translateY(-2px); }
+    .operation-icon { width: 44px; height: 44px; background: #f1f5f9; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; }
     .operation-card h3 { font-size: 16px; margin-bottom: 6px; color: #1e293b; }
     .help-btn { position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; border-radius: 50%; background: #f1f5f9; color: #64748b; border: none; cursor: pointer; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-    .help-btn:hover { background: #d48484; color: white; transform: scale(1.1); }
+    .help-btn:hover { background: #475569; color: white; transform: scale(1.1); }
     .empty-state { text-align: center; padding: 64px 24px; color: #94a3b8; }
     .empty-state-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
     .form-container { background: white; border-radius: 12px; padding: 32px; max-width: 900px; }
@@ -55,20 +55,20 @@
     .form-group { margin-bottom: 20px; }
     .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #475569; font-size: 14px; }
     .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 15px; font-family: inherit; transition: all 0.2s; }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #d48484; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
-    .submit-btn { background: #d48484; color: white; border: none; padding: 12px 32px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 500; transition: all 0.2s; margin-top: 8px; }
-    .submit-btn:hover { background: #b91c1c; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #475569; box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.1); }
+    .submit-btn { background: #475569; color: white; border: none; padding: 12px 32px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 500; transition: all 0.2s; margin-top: 8px; }
+    .submit-btn:hover { background: #334155; }
     .submit-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
     .settings-container, .docs-container { max-width: 1100px; }
     .tabs-nav { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
     .tab { background: none; border: none; padding: 12px 20px; cursor: pointer; font-size: 14px; font-weight: 500; color: #64748b; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
     .tab:hover { color: #1e293b; }
-    .tab.active { color: #d48484; border-bottom-color: #d48484; }
+    .tab.active { color: #475569; border-bottom-color: #475569; }
     .settings-section { background: white; border-radius: 12px; padding: 24px; margin-bottom: 16px; }
     .settings-section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .settings-section-title { font-size: 16px; font-weight: 600; }
-    .add-btn { background: #d48484; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
-    .add-btn:hover { background: #b91c1c; }
+    .add-btn { background: #475569; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+    .add-btn:hover { background: #334155; }
     .settings-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #f8fafc; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; }
     .settings-item:hover { background: #f1f5f9; }
     .settings-item-info { flex: 1; }
@@ -77,7 +77,7 @@
     .settings-item-actions { display: flex; gap: 8px; }
     .icon-btn { background: white; border: 1px solid #e2e8f0; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
     .icon-btn:hover { background: #f1f5f9; }
-    .icon-btn.danger:hover { background: #fee2e2; color: #d48484; border-color: #fecaca; }
+    .icon-btn.danger:hover { background: #fee2e2; color: #dc2626; border-color: #fecaca; }
     .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
     .modal-overlay.show { display: flex; }
     .modal { background: white; border-radius: 12px; padding: 32px; max-width: 640px; width: 90%; max-height: 90vh; overflow-y: auto; }
@@ -97,16 +97,16 @@
     .sub-tab.active { background: white; color: #1e293b; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
     .scanner-row { display: flex; gap: 12px; align-items: center; }
     .scanner-row input { flex: 1; font-family: 'Courier New', monospace; font-size: 16px; }
-    .scanner-row .action-btn { background: #d48484; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; }
-    .scanner-row .action-btn:hover { background: #b91c1c; }
+    .scanner-row .action-btn { background: #475569; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .scanner-row .action-btn:hover { background: #334155; }
     .scanner-row .action-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
     .scanner-result { margin-top: 16px; padding: 16px; background: #f0fdf4; border: 1px solid #10b981; border-radius: 8px; display: flex; align-items: center; gap: 16px; }
-    .scanner-result-icon { width: 48px; height: 48px; background: #fee2e2; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .scanner-result-icon { width: 48px; height: 48px; background: #e2e8f0; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
     .scanner-result-info { flex: 1; }
     .scanner-result-type { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; }
     .scanner-result-name { font-size: 16px; font-weight: 600; color: #1e293b; margin-top: 2px; }
     .scanner-result-meta { font-size: 12px; color: #94a3b8; margin-top: 4px; }
-    .scanner-error { margin-top: 8px; color: #d48484; font-size: 13px; font-weight: 500; }
+    .scanner-error { margin-top: 8px; color: #dc2626; font-size: 13px; font-weight: 500; }
     .prefix-badge { display: inline-block; background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'Courier New', monospace; font-weight: 700; margin-left: 6px; }
     .code-badge { display: inline-block; background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-family: 'Courier New', monospace; }
     .integration-note { font-size: 11px; color: #94a3b8; font-style: italic; margin-top: 4px; }
@@ -114,8 +114,8 @@
     .work-area { background: white; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 20px; }
     .work-area-controls { display: flex; gap: 12px; align-items: center; padding: 16px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
     .work-area-controls input { flex: 1; font-family: 'Courier New', monospace; font-size: 16px; }
-    .work-area-controls .action-btn { background: #d48484; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; }
-    .work-area-controls .action-btn:hover { background: #b91c1c; }
+    .work-area-controls .action-btn { background: #475569; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; }
+    .work-area-controls .action-btn:hover { background: #334155; }
     .work-area-controls .action-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
     .work-area-empty { padding: 40px; text-align: center; color: #94a3b8; font-size: 14px; }
     .work-area-table { width: 100%; border-collapse: collapse; }
@@ -123,7 +123,7 @@
     .work-area-table td { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
     .work-area-table tr:last-child td { border-bottom: none; }
     .work-area-table .remove-row { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 16px; padding: 4px 8px; border-radius: 4px; }
-    .work-area-table .remove-row:hover { background: #fee2e2; color: #d48484; }
+    .work-area-table .remove-row:hover { background: #fee2e2; color: #dc2626; }
     .form-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid #e2e8f0; margin-top: 20px; }
     .footer-summary { font-size: 14px; color: #64748b; }
     .footer-summary strong { color: #1e293b; font-size: 16px; }
@@ -140,7 +140,7 @@
     .docs-table tr:last-child td { border-bottom: none; }
     .docs-table tr:hover td { background: #f8fafc; }
     .doc-type-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
-    .doc-type-PR { background: #fee2e2; color: #991b1b; }
+    .doc-type-PR { background: #e2e8f0; color: #475569; }
     .doc-type-PM { background: #fef3c7; color: #92400e; }
     .doc-type-PD { background: #fce7f3; color: #9d174d; }
     .doc-number { font-family: 'Courier New', monospace; font-weight: 600; color: #1e293b; }
@@ -151,7 +151,7 @@
     .picker-list { max-height: 400px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
     .picker-item { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; cursor: pointer; transition: background 0.15s; }
     .picker-item:last-child { border-bottom: none; }
-    .picker-item:hover { background: #fef2f2; }
+    .picker-item:hover { background: #f1f5f9; }
     .picker-item-name { font-weight: 500; color: #1e293b; }
     .picker-item-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
     .picker-empty { padding: 32px; text-align: center; color: #94a3b8; }
@@ -165,14 +165,14 @@
     .modal-section { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #f1f5f9; }
     .modal-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
     .modal-section-title { font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
-    .modal-section-title::before { content: ''; display: inline-block; width: 4px; height: 14px; background: #d48484; border-radius: 2px; }
+    .modal-section-title::before { content: ''; display: inline-block; width: 4px; height: 14px; background: #475569; border-radius: 2px; }
     .modes-check { display: flex; flex-direction: column; gap: 10px; background: #f8fafc; padding: 14px; border-radius: 8px; }
     .modes-check label { display: flex; align-items: center; gap: 10px; font-weight: 500; color: #1e293b; cursor: pointer; font-size: 14px; padding: 4px 0; }
     .modes-check input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
     .workbook-tabs { background: white; border-top: 1px solid #e2e8f0; padding: 0 16px; display: flex; align-items: stretch; min-height: 44px; flex-shrink: 0; z-index: 50; overflow-x: auto; }
     .workbook-tab { display: flex; align-items: center; gap: 8px; padding: 0 16px; cursor: pointer; font-size: 13px; font-weight: 500; color: #64748b; border-right: 1px solid #e2e8f0; border-top: 3px solid transparent; transition: all 0.15s; white-space: nowrap; }
     .workbook-tab:hover { background: #f8fafc; color: #1e293b; }
-    .workbook-tab.active { background: #fef2f2; color: #991b1b; border-top-color: #d48484; }
+    .workbook-tab.active { background: #f1f5f9; color: #1e293b; border-top-color: #475569; }
     .workbook-tab.collapsed { opacity: 0.7; }
     .workbook-tab .tab-icon { font-size: 15px; }
     .workbook-tab .tab-name { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
@@ -180,7 +180,7 @@
     .workbook-tab .tab-controls { display: flex; gap: 4px; margin-left: 8px; }
     .workbook-tab .tab-ctrl-btn { background: none; border: none; cursor: pointer; color: #94a3b8; font-size: 13px; padding: 2px 6px; border-radius: 4px; line-height: 1; }
     .workbook-tab .tab-ctrl-btn:hover { background: #e2e8f0; color: #1e293b; }
-    .workbook-tab .tab-ctrl-btn.close:hover { background: #fee2e2; color: #d48484; }
+    .workbook-tab .tab-ctrl-btn.close:hover { background: #fee2e2; color: #dc2626; }
     .workbook-tabs-empty { padding: 12px 16px; color: #94a3b8; font-size: 13px; font-style: italic; }
     .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
     .login-card { background: white; border-radius: 16px; padding: 48px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
@@ -188,17 +188,19 @@
     .login-subtitle { text-align: center; color: #64748b; margin-bottom: 32px; font-size: 14px; }
     .login-card .form-group { margin-bottom: 16px; }
     .login-card .submit-btn { width: 100%; margin-top: 8px; padding: 14px; font-size: 16px; }
-    .login-error { background: #fee2e2; color: #d48484; padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; display: none; }
+    .login-error { background: #fee2e2; color: #dc2626; padding: 12px; border-radius: 8px; font-size: 14px; margin-bottom: 16px; display: none; }
     .login-error.show { display: block; }
     .stock-positive { color: #166534; font-weight: 600; }
     .stock-zero { color: #94a3b8; }
-    .stock-negative { color: #d48484; font-weight: 600; }
+    .stock-negative { color: #dc2626; font-weight: 600; }
     .permissions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .perm-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8fafc; border-radius: 6px; }
     .perm-item label { font-size: 13px; color: #1e293b; cursor: pointer; flex: 1; }
     .perm-item input { width: 18px; height: 18px; cursor: pointer; }
-    .admin-badge { display: inline-block; background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 8px; }
-        .user-menu-wrapper { position: relative; display: flex; align-items: center; }
+    .admin-badge { display: inline-block; background: #e2e8f0; color: #475569; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 8px; }
+
+    /* === ВЫПАДАЮЩЕЕ МЕНЮ ПОЛЬЗОВАТЕЛЯ === */
+    .user-menu-wrapper { position: relative; display: flex; align-items: center; }
     .user-menu-trigger { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 12px; border-radius: 8px; transition: background 0.2s; }
     .user-menu-trigger:hover { background: #f1f5f9; }
     .user-menu-arrow { font-size: 10px; color: #94a3b8; transition: transform 0.2s; margin-left: 6px; }
@@ -207,65 +209,10 @@
     .user-menu-wrapper.open .user-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
     .dropdown-item { padding: 12px 16px; cursor: pointer; font-size: 14px; color: #1e293b; transition: background 0.15s; display: flex; align-items: center; gap: 10px; }
     .dropdown-item:hover { background: #f8fafc; }
-    .dropdown-item.danger { color: #d48484; border-top: 1px solid #f1f5f9; }
+    .dropdown-item.danger { color: #dc2626; border-top: 1px solid #f1f5f9; }
     .dropdown-item.danger:hover { background: #fef2f2; }
     .dropdown-divider { height: 1px; background: #f1f5f9; margin: 4px 0; }
     .logout-btn-small { background: transparent; color: #64748b; border: 1px solid #e2e8f0; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; margin-left: 12px; transition: all 0.2s; }
-    .logout-btn-small:hover { background: #f1f5f9; color: #1e293b; }
-        /* === ВЫПАДАЮЩЕЕ МЕНЮ ПОЛЬЗОВАТЕЛЯ === */
-    .user-menu-wrapper { position: relative; display: flex; align-items: center; }
-    .user-menu-trigger { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 6px 12px; border-radius: 8px; transition: background 0.2s; }
-    .user-menu-trigger:hover { background: #f1f5f9; }
-    .user-menu-arrow { font-size: 10px; color: #94a3b8; transition: transform 0.2s; }
-    .user-menu-wrapper.open .user-menu-arrow { transform: rotate(180deg); }
-    
-    .user-dropdown {
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      background: white;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-      min-width: 220px;
-      z-index: 200;
-      opacity: 0;
-      visibility: hidden;
-      transform: translateY(-10px);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      overflow: hidden;
-    }
-    .user-menu-wrapper.open .user-dropdown {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
-    .dropdown-item {
-      padding: 12px 16px;
-      cursor: pointer;
-      font-size: 14px;
-      color: #1e293b;
-      transition: background 0.15s;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .dropdown-item:hover { background: #f8fafc; }
-    .dropdown-item.danger { color: #d48484; border-top: 1px solid #f1f5f9; }
-    .dropdown-item.danger:hover { background: #fef2f2; }
-    .dropdown-divider { height: 1px; background: #f1f5f9; margin: 4px 0; }
-    
-    .logout-btn-small {
-      background: transparent;
-      color: #64748b;
-      border: 1px solid #e2e8f0;
-      padding: 6px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 13px;
-      margin-left: 12px;
-      transition: all 0.2s;
-    }
     .logout-btn-small:hover { background: #f1f5f9; color: #1e293b; }
   </style>
 </head>
@@ -358,13 +305,13 @@
           {name: 'Клиент', type: 'dictionary', refDictId: 'clients', required: true}
         ], items: [] },
         { id: 'offices', name: 'Офисы', fields: [{name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}, {name: 'Адрес', type: 'text'}], items: [
-  { id: 'office_unknown', values: { 'Код': 'UNKNOWN', 'Название': 'Неизвестный офис' } }
-] },
+          { id: 'office_unknown', values: { 'Код': 'UNKNOWN', 'Название': 'Неизвестный офис' } }
+        ]},
         { id: 'warehouses', name: 'Склады', fields: [
-  {name: 'Код', type: 'text'},
-  {name: 'Название', type: 'text'},
-  {name: 'Офис', type: 'dictionary', refDictId: 'offices', required: true}
-], items: [] },
+          {name: 'Код', type: 'text'},
+          {name: 'Название', type: 'text'},
+          {name: 'Офис', type: 'dictionary', refDictId: 'offices', required: true}
+        ], items: [] },
         { id: 'couriers', name: 'Курьеры', fields: [{name: 'Код', type: 'text'}, {name: 'ФИО', type: 'text'}, {name: 'Телефон', type: 'text'}], items: [] },
         { id: 'users', name: 'Пользователи', fields: [{name: 'Код', type: 'text'}, {name: 'ФИО', type: 'text'}, {name: 'Должность', type: 'text'}], items: [] },
         { id: 'clients', name: 'Клиенты', fields: [{name: 'Код', type: 'text'}, {name: 'Название', type: 'text'}], items: [
@@ -433,16 +380,16 @@
           cargosDict.items.forEach(item => { if (!item.values['Клиент']) item.values['Клиент'] = UNKNOWN_CLIENT_ID; });
         }
         const officesDict = data.dictionaries.find(d => d.id === 'offices');
-if (officesDict && !officesDict.items.find(i => i.id === UNKNOWN_OFFICE_ID)) {
-  officesDict.items.unshift({ id: UNKNOWN_OFFICE_ID, values: { 'Код': 'UNKNOWN', 'Название': 'Неизвестный офис' } });
-}
-const warehousesDict = data.dictionaries.find(d => d.id === 'warehouses');
-if (warehousesDict) {
-  if (!warehousesDict.fields.find(f => f.name === 'Офис')) {
-    warehousesDict.fields.push({ name: 'Офис', type: 'dictionary', refDictId: 'offices', required: true });
-  }
-  warehousesDict.items.forEach(item => { if (!item.values['Офис']) item.values['Офис'] = UNKNOWN_OFFICE_ID; });
-}
+        if (officesDict && !officesDict.items.find(i => i.id === UNKNOWN_OFFICE_ID)) {
+          officesDict.items.unshift({ id: UNKNOWN_OFFICE_ID, values: { 'Код': 'UNKNOWN', 'Название': 'Неизвестный офис' } });
+        }
+        const warehousesDict = data.dictionaries.find(d => d.id === 'warehouses');
+        if (warehousesDict) {
+          if (!warehousesDict.fields.find(f => f.name === 'Офис')) {
+            warehousesDict.fields.push({ name: 'Офис', type: 'dictionary', refDictId: 'offices', required: true });
+          }
+          warehousesDict.items.forEach(item => { if (!item.values['Офис']) item.values['Офис'] = UNKNOWN_OFFICE_ID; });
+        }
         const objectsDict = data.dictionaries.find(d => d.id === 'objects');
         if (objectsDict) {
           if (!objectsDict.fields.find(f => f.name === 'Связанный справочник')) objectsDict.fields.push({name:'Связанный справочник', type:'dictionary', refDictId: 'self'});
@@ -478,18 +425,18 @@ if (warehousesDict) {
       scheduleSave() { clearTimeout(this._saveDebounce); this._saveDebounce = setTimeout(() => this.saveData(), 2000); }
       generateId() { return 'id_' + Math.random().toString(36).substr(2, 9); }
       getNextCode(dict, fieldName) {
-  const items = dict.items;
-  if (items.length === 0) return '000001';
-  let maxNum = 0;
-  items.forEach(item => {
-    const val = item.values[fieldName];
-    if (val && /^\d+$/.test(val)) {
-      const num = parseInt(val, 10);
-      if (num > maxNum) maxNum = num;
-    }
-  });
-  return String(maxNum + 1).padStart(6, '0');
-}
+        const items = dict.items;
+        if (items.length === 0) return '000001';
+        let maxNum = 0;
+        items.forEach(item => {
+          const val = item.values[fieldName];
+          if (val && /^\d+$/.test(val)) {
+            const num = parseInt(val, 10);
+            if (num > maxNum) maxNum = num;
+          }
+        });
+        return String(maxNum + 1).padStart(6, '0');
+      }
       getBlock(id) { return this.data.blocks.find(b => b.id === id); }
       getOperation(blockId, opId) { return this.getBlock(blockId)?.operations.find(o => o.id === opId); }
       getDictionary(id) { return this.data.dictionaries.find(d => d.id === id); }
@@ -528,16 +475,16 @@ if (warehousesDict) {
       }
 
       getItemLabel(item, dict) {
-  const nameField = dict.fields.find(f => 
-    f.name === 'Название' || 
-    f.name === 'Наименование' || 
-    f.name === 'ФИО' ||
-    f.name === 'Имя'
-  );
-  if (nameField) return item.values[nameField.name];
-  if (dict.fields.length > 1) return item.values[dict.fields[1].name];
-  return item.values[dict.fields[0].name];
-}
+        const nameField = dict.fields.find(f => 
+          f.name === 'Название' || 
+          f.name === 'Наименование' || 
+          f.name === 'ФИО' ||
+          f.name === 'Имя'
+        );
+        if (nameField) return item.values[nameField.name];
+        if (dict.fields.length > 1) return item.values[dict.fields[1].name];
+        return item.values[dict.fields[0].name];
+      }
 
       calculateStock() {
         const stock = {};
@@ -590,7 +537,7 @@ if (warehousesDict) {
               ${showRegisters ? `<button class="header-btn" id="btn-reg" onclick="window.app.showRegisters()">📊 Регистры</button>` : ''}
               ${showDicts ? `<button class="header-btn" id="btn-dicts" onclick="window.app.showDictionaries()">📚 Справочники</button>` : ''}
               ${showSettings ? `<button class="header-btn" id="btn-settings" onclick="window.app.showSettings()">⚙️ Настройки</button>` : ''}
-                            <div class="user-menu-wrapper" id="userMenuWrapper">
+              <div class="user-menu-wrapper" id="userMenuWrapper">
                 <div class="user-menu-trigger" ${this.isAdmin() ? 'onclick="window.app.toggleUserMenu()"' : ''}>
                   <div>
                     <div class="user-name">${this.currentUser.name}${this.isAdmin() ? '<span class="user-menu-arrow">▼</span>' : ''}</div>
@@ -619,7 +566,7 @@ if (warehousesDict) {
       showRegisters() { this.currentView = 'registers'; this.render(); }
       showSettings() { this.currentView = 'settings'; this.settingsTab = 'blocks'; this.editingBlock = null; this.editingOperation = null; this.editingDictionary = null; this.editingUser = null; this.dictSubTab = 'items'; this.render(); }
       switchSettingsTab(tab) { this.settingsTab = tab; this.editingBlock = null; this.editingOperation = null; this.editingDictionary = null; this.editingUser = null; this.dictSubTab = 'items'; this.render(); }
-            toggleUserMenu() { const w = document.getElementById('userMenuWrapper'); if (w) w.classList.toggle('open'); }
+      toggleUserMenu() { const w = document.getElementById('userMenuWrapper'); if (w) w.classList.toggle('open'); }
       closeUserMenu() { const w = document.getElementById('userMenuWrapper'); if (w) w.classList.remove('open'); }
       goToBackup() { this.closeUserMenu(); this.showSettings(); setTimeout(() => { this.settingsTab = 'backup'; this.render(); }, 50); }
 
@@ -669,7 +616,7 @@ if (warehousesDict) {
           opsHtml = '<div class="operations-grid">';
           block.operations.forEach(op => {
             const openTabs = this.data.tabs.filter(t => t.opId === op.id).length;
-            const tabBadge = openTabs > 0 ? `<span style="position:absolute;top:12px;left:12px;background:#d48484;color:white;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">${openTabs} в работе</span>` : '';
+            const tabBadge = openTabs > 0 ? `<span style="position:absolute;top:12px;left:12px;background:#475569;color:white;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">${openTabs} в работе</span>` : '';
             const canCreate = this.hasPermission('operations_create');
             opsHtml += `<div class="operation-card" ${canCreate ? `onclick="window.app.showOperation('${block.id}', '${op.id}')"` : ''} style="${canCreate ? '' : 'cursor:default;opacity:0.7;'}">${tabBadge}<button class="help-btn" onclick="window.app.showHelp('${block.id}', '${op.id}', event)">?</button><div class="operation-icon">${op.icon || '📋'}</div><h3>${op.name}</h3></div>`;
           });
@@ -748,7 +695,7 @@ if (warehousesDict) {
       }
 
       getOwnerName(item, dict) { const clientField = dict.fields.find(f => f.name === 'Клиент'); if (!clientField) return ''; return this.getDictFieldValue(item, clientField); }
-getOfficeName(item, dict) { const officeField = dict.fields.find(f => f.name === 'Офис'); if (!officeField) return ''; return this.getDictFieldValue(item, officeField); }
+      getOfficeName(item, dict) { const officeField = dict.fields.find(f => f.name === 'Офис'); if (!officeField) return ''; return this.getDictFieldValue(item, officeField); }
 
       handleScannerSourceEnter(event) { if (event.key !== 'Enter') return; event.preventDefault(); const input = document.getElementById('scanner_source'); const result = this.parseCode(input.value); if (result.error) { this.setScannerState({ sourceError: result.error, source: null }); this.render(); return; } this.setScannerState({ source: { ...result, rawCode: input.value.trim() }, sourceError: null }); this.render(); setTimeout(() => { const ii = document.getElementById('scanner_item'); if (ii && !ii.disabled) ii.focus(); }, 50); }
       handleScannerItemEnter(event) { if (event.key !== 'Enter') return; event.preventDefault(); const input = document.getElementById('scanner_item'); const result = this.parseCode(input.value); if (result.error) { this.setScannerState({ itemError: result.error }); this.render(); return; } this.pushItem(result); }
@@ -805,7 +752,6 @@ getOfficeName(item, dict) { const officeField = dict.fields.find(f => f.name ===
         else if (this.settingsTab === 'operations') panelHtml = this.renderOperationsSettings();
         else if (this.settingsTab === 'fields') panelHtml = this.renderFieldsSettings();
         else if (this.settingsTab === 'users') panelHtml = this.renderUsersSettings();
-        else if (this.settingsTab === 'backup') panelHtml = this.renderBackupSettings();
         else if (this.settingsTab === 'backup') panelHtml = this.renderBackupSettings();
         content.innerHTML = `<div class="settings-container"><h1 class="page-title">Настройки</h1><p class="page-subtitle">Управление структурой склада</p><div class="tabs-nav">
           <button class="tab ${this.settingsTab === 'blocks' ? 'active' : ''}" onclick="window.app.switchSettingsTab('blocks')">Блоки</button>
@@ -966,7 +912,7 @@ getOfficeName(item, dict) { const officeField = dict.fields.find(f => f.name ===
           return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Справочники</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictionary()">+ Добавить</button>' : ''}</div>${itemsHtml}</div>`;
         }
         const dict = this.getDictionary(this.editingDictionary); const canEdit = this.hasPermission('dictionaries_edit'); let subContent = '';
-        if (this.dictSubTab === 'fields') { const fieldsHtml = dict.fields.map((f, idx) => `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${f.name} ${f.required ? '<span style="color:#d48484;">*</span>' : ''}</div><div class="settings-item-meta">Тип: ${f.type === 'dictionary' ? `🔗 ${this.getDictionaryName(f.refDictId)}` : f.type}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn danger" onclick="window.app.deleteDictField('${dict.id}', ${idx})">🗑️</button>` : ''}</div></div>`).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Поля "${dict.name}"</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictField(\''+dict.id+'\')">+ Поле</button>' : ''}</div>${fieldsHtml}</div>`; }
+        if (this.dictSubTab === 'fields') { const fieldsHtml = dict.fields.map((f, idx) => `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${f.name} ${f.required ? '<span style="color:#475569;">*</span>' : ''}</div><div class="settings-item-meta">Тип: ${f.type === 'dictionary' ? `🔗 ${this.getDictionaryName(f.refDictId)}` : f.type}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn danger" onclick="window.app.deleteDictField('${dict.id}', ${idx})">🗑️</button>` : ''}</div></div>`).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Поля "${dict.name}"</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictField(\''+dict.id+'\')">+ Поле</button>' : ''}</div>${fieldsHtml}</div>`; }
         else { const itemsHtml = dict.items.map(item => { const label = this.getItemLabel(item, dict) || item.values[dict.fields[1]?.name] || '—'; const code = item.values[dict.fields[0]?.name] || ''; const isObjects = dict.id === 'objects'; const clientField = dict.fields.find(f => f.name === 'Клиент'); const clientName = clientField ? this.getDictFieldValue(item, clientField) : ''; const officeField = dict.fields.find(f => f.name === 'Офис'); const officeName = officeField ? this.getDictFieldValue(item, officeField) : ''; return `<div class="settings-item"><div class="settings-item-info"><div class="settings-item-name">${label} ${isObjects && item.values['Префикс'] ? `<span class="prefix-badge">${item.values['Префикс']}</span>` : ''}</div><div class="settings-item-meta">Код: <span class="code-badge">${code}</span>${isObjects ? ' <span class="integration-note">(интеграции)</span>' : ''}${clientName ? ` · <span class="owner-badge">${clientName}</span>` : ''}${officeName ? ` · <span class="owner-badge">${officeName}</span>` : ''}</div></div><div class="settings-item-actions">${canEdit ? `<button class="icon-btn" onclick="window.app.editDictItem('${dict.id}', '${item.id}')">✏️</button><button class="icon-btn danger" onclick="window.app.deleteDictItem('${dict.id}', '${item.id}')">🗑️</button>` : ''}</div></div>`; }).join(''); subContent = `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">Элементы: ${dict.name}</div>${canEdit ? '<button class="add-btn" onclick="window.app.addDictItem(\''+dict.id+'\')">+ Элемент</button>' : ''}</div>${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}</div>`; }
         return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">📚 ${dict.name}</div><button class="back-btn" onclick="window.app.editingDictionary=null; window.app.render()">← Назад</button></div><div class="sub-tabs"><button class="sub-tab ${this.dictSubTab === 'items' ? 'active' : ''}" onclick="window.app.dictSubTab='items'; window.app.render()">Элементы (${dict.items.length})</button><button class="sub-tab ${this.dictSubTab === 'fields' ? 'active' : ''}" onclick="window.app.dictSubTab='fields'; window.app.render()">Поля (${dict.fields.length})</button></div>${subContent}</div>`;
       }
@@ -977,25 +923,25 @@ getOfficeName(item, dict) { const officeField = dict.fields.find(f => f.name ===
       addDictField(did) { const dict = this.getDictionary(did); const otherDicts = this.data.dictionaries.filter(d => d.id !== did).map(d => `<option value="${d.id}">${d.name}</option>`).join(''); this.showModal('Новое поле', `<div class="form-group"><label>Название</label><input type="text" id="fName"></div><div class="form-group"><label>Тип</label><select id="fType" onchange="document.getElementById('refDictGroup').style.display = this.value==='dictionary'?'block':'none'; document.getElementById('fRequiredGroup').style.display = this.value==='dictionary'?'block':'none';"><option value="text">Текст</option><option value="number">Число</option><option value="date">Дата</option><option value="dictionary">🔗 Ссылка</option></select></div><div class="form-group" id="refDictGroup" style="display:none;"><label>Справочник</label><select id="fRefDict">${otherDicts}</select></div><div class="form-group" id="fRequiredGroup" style="display:none;"><label><input type="checkbox" id="fRequired"> Обязательное</label></div>`, () => { const n = document.getElementById('fName').value.trim(); if(!n) return false; const type = document.getElementById('fType').value; const field = { name: n, type }; if (type === 'dictionary') { field.refDictId = document.getElementById('fRefDict').value; field.required = document.getElementById('fRequired').checked; } this.getDictionary(did).fields.push(field); this.saveData(); this.render(); this.notify('✅ Добавлено'); return true; }); }
       deleteDictField(did, idx) { if(!confirm('Удалить?')) return; this.getDictionary(did).fields.splice(idx, 1); this.saveData(); this.render(); this.notify('🗑️ Удалено'); }
       addDictItem(did) {
-  const dict = this.getDictionary(did);
-  const codeField = dict.fields[0];
-  const nextCode = this.getNextCode(dict, codeField.name);
-  let fieldsHtml = dict.fields.map(f => {
-    const cur = f.name === codeField.name ? nextCode : '';
-    return this.buildDictFieldInput(f, dict, { values: { [f.name]: cur } });
-  }).join('');
-  this.showModal(`Новый элемент: ${dict.name}`, fieldsHtml, () => {
-    const values = {};
-    for (let f of dict.fields) {
-      const val = document.getElementById(`val_${f.name.replace(/\s/g,'_')}`).value.trim();
-      if (!val && f.name === codeField.name) return false;
-      if (!val && f.required) { this.notify(`"${f.name}" обязательно`, true); return false; }
-      values[f.name] = val;
-    }
-    dict.items.push({id:this.generateId(), values});
-    this.saveData(); this.render(); this.notify('✅ Добавлен'); return true;
-  });
-}
+        const dict = this.getDictionary(did);
+        const codeField = dict.fields[0];
+        const nextCode = this.getNextCode(dict, codeField.name);
+        let fieldsHtml = dict.fields.map(f => {
+          const cur = f.name === codeField.name ? nextCode : '';
+          return this.buildDictFieldInput(f, dict, { values: { [f.name]: cur } });
+        }).join('');
+        this.showModal(`Новый элемент: ${dict.name}`, fieldsHtml, () => {
+          const values = {};
+          for (let f of dict.fields) {
+            const val = document.getElementById(`val_${f.name.replace(/\s/g,'_')}`).value.trim();
+            if (!val && f.name === codeField.name) return false;
+            if (!val && f.required) { this.notify(`"${f.name}" обязательно`, true); return false; }
+            values[f.name] = val;
+          }
+          dict.items.push({id:this.generateId(), values});
+          this.saveData(); this.render(); this.notify('✅ Добавлен'); return true;
+        });
+      }
       editDictItem(did, iid) { const dict = this.getDictionary(did); const item = dict.items.find(i=>i.id===iid); let fieldsHtml = dict.fields.map(f => this.buildDictFieldInput(f, dict, item)).join(''); this.showModal(`Редактировать: ${dict.name}`, fieldsHtml, () => { for (let f of dict.fields) { const val = document.getElementById(`val_${f.name.replace(/\s/g,'_')}`).value.trim(); if (!val && f.required) { this.notify(`"${f.name}" обязательно`, true); return false; } item.values[f.name] = val; } this.saveData(); this.render(); this.notify('✅ Обновлено'); return true; }); }
       buildDictFieldInput(f, dict, item) { const cur = item ? (item.values[f.name]||'') : ''; if (f.type === 'dictionary') { let opts; if (f.refDictId === 'self') opts = this.data.dictionaries.filter(d => d.id !== dict.id).map(d => `<option value="${d.id}" ${cur===d.id?'selected':''}>${d.name}</option>`).join(''); else { const refDict = this.getDictionary(f.refDictId); opts = refDict ? `<option value="">Выберите...</option>` + refDict.items.map(i => `<option value="${i.id}" ${cur===i.id?'selected':''}>${this.getItemLabel(i, refDict)}</option>`).join('') : `<option value="">—</option>`; } return `<div class="form-group"><label>${f.name}${f.required ? ' *' : ''}</label><select id="val_${f.name.replace(/\s/g,'_')}">${opts}</select></div>`; } const note = (dict.id === 'objects' && f.name === 'Код') ? '<div class="integration-note">Для интеграций</div>' : ''; return `<div class="form-group"><label>${f.name}${f.required ? ' *' : ''}</label><input type="${f.type}" id="val_${f.name.replace(/\s/g,'_')}" value="${cur}">${note}</div>`; }
       deleteDictItem(did, iid) { if(!confirm('Удалить?')) return; this.getDictionary(did).items = this.getDictionary(did).items.filter(i=>i.id!==iid); this.saveData(); this.render(); this.notify('🗑️ Удалён'); }
@@ -1276,7 +1222,7 @@ getOfficeName(item, dict) { const officeField = dict.fields.find(f => f.name ===
 
     // === ЗАПУСК ===
     if (window.location.search.includes('test=1')) {
-      document.body.innerHTML = '<div style="padding: 32px; max-width: 900px; margin: 0 auto;"><h1 style="margin-bottom: 24px;">🧪 Автотесты SKLAD</h1><div id="testReport">Запуск тестов...</div><button onclick="location.href=location.pathname" style="margin-top: 20px; padding: 10px 20px; background: #d48484; color: white; border: none; border-radius: 8px; cursor: pointer;">Вернуться к приложению</button></div>';
+      document.body.innerHTML = '<div style="padding: 32px; max-width: 900px; margin: 0 auto;"><h1 style="margin-bottom: 24px;">🧪 Автотесты SKLAD</h1><div id="testReport">Запуск тестов...</div><button onclick="location.href=location.pathname" style="margin-top: 20px; padding: 10px 20px; background: #475569; color: white; border: none; border-radius: 8px; cursor: pointer;">Вернуться к приложению</button></div>';
       (async () => {
         const report = await TestRunner.runAll();
         document.getElementById('testReport').innerHTML = TestRunner.renderReport(report);
