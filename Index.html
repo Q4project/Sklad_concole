@@ -957,10 +957,11 @@
     ${canEdit ? `<button class="add-btn" onclick="window.app.addDictItem('${dict.id}')">+ Элемент</button>` : ''}
     ${canEdit ? `<button class="add-btn" onclick="window.app.openBulkUpload('${dict.id}')" style="background:#10b981;">📥 Загрузить списком (XLSX)</button>` : ''}
   </div>
-  <div style="display:flex; flex-direction:column;">
-    ${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}
-  </div>
-</div>`;
+              </div>
+            <div style="display:flex; flex-direction:column;">
+              ${itemsHtml || '<p style="color:#94a3b8;text-align:center;padding:24px;">Пусто</p>'}
+            </div>
+          </div>`;
         }
         return `<div class="settings-section"><div class="settings-section-header"><div class="settings-section-title">📚 ${dict.name}</div><button class="back-btn" onclick="window.app.editingDictionary=null; window.app.render()">← Назад</button></div><div class="sub-tabs"><button class="sub-tab ${this.dictSubTab === 'items' ? 'active' : ''}" onclick="window.app.dictSubTab='items'; window.app.render()">Элементы (${dict.items.length})</button><button class="sub-tab ${this.dictSubTab === 'fields' ? 'active' : ''}" onclick="window.app.dictSubTab='fields'; window.app.render()">Поля (${dict.fields.length})</button></div>${subContent}</div>`;
       }
