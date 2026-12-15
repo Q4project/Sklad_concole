@@ -1110,41 +1110,88 @@
       }
 
       collectField(field) {
-        const name = document.getElementById('fieldName').value.trim(); if(!name) return false;
-        const type = document.getElementById('fieldType').value;
-        const modes = [];
-        if (document.getElementById('mode_scan').checked) modes.push('scan');
-        if (document.getElementById('mode_select').checked) modes.push('select');
-        if (modes.length === 0) return false;
-        field.name = name; field.type = type; field.modes = modes; field.required = document.getElementById('fieldRequired').checked;
-        
-        if (type === 'scanner' || type === 'scannerItems') {
-          const allowedTypes = [];
-          document.querySelectorAll('[name="allowedObjectType"]:checked').forEach(cb => allowedTypes.push(cb.value));
-          if (allowedTypes.length === 0) {
-            this.notify('⚠️ Выберите хотя бы один тип объекта', true);
+    const name = document.getElementById('fieldName').value.trim();
+    if(!name) return false;
+
+    const type = document.getElementById('fieldType').value;
+    const modes = [];
+    if (document.getElementById('mode_scan').checked) modes.push('scan');
+    if (document.getElementById('mode_select').checked) modes.push('select');
+
+    if (modes.length === 0) {
+        this.notify('⚠️ Выберите хотя бы один способ заполнения', true);
+        return false;
+    }
+
+    field.name = name;
+    field.type = type;
+    field.modes = modes;
+    field.required = document.getElementById('fieldRequired').checked;
+
+    const isScannerType = (type === 'scanner' || type === 'scannerItems');
+    const useDictionary = (type === 'select' || modes.includes('select'));
+
+    // 1. Обработка разрешенных типов объектов
+    if (isScannerType || useDictionary) {
+        const allowedTypes = [];
+        document.querySelectorAll('[name="allowedObjectType"]:checked').forEach(cb => allowedTypes.push(cb.value));
+
+        if (isScannerType && allowedTypes.length === 0) {
+            this.notify('⚠️ Выберите хотя бы один тип объекта для сканера', true);
             return false;
-          }
-          field.allowedObjectTypes = allowedTypes;
-          delete field.dictionaryId;
-        } else {
-          delete field.allowedObjectTypes;
         }
-        
-        return true;
-      }
+
+        if (allowedTypes.length > 0) {
+            field.allowedObjectTypes = allowedTypes;
+        } else {
+            delete field.allowedObjectTypes;
+        }
+    } else {
+        delete field.allowedObjectTypes;
+    }
+
+    // 2. Обработка привязки к конкретному справочнику
+    if (useDictionary) {
+        const dictIdSelect = document.getElementById('fieldDictionaryId');
+        if (dictIdSelect && dictIdSelect.value) {
+            field.dictionaryId = dictIdSelect.value;
+        } else if (!field.allowedObjectTypes) {
+            this.notify('⚠️ Выберите справочник или разрешённые типы объектов', true);
+            return false;
+        }
+    } else {
+        delete field.dictionaryId;
+    }
+
+    return true;
+}
 
       _setupFieldModalHandlers() {
-        const typeSelect = document.getElementById('fieldType');
-        if (!typeSelect) return;
-        const updateVisibility = () => {
-          const t = typeSelect.value;
-          const section = document.getElementById('allowedTypesSection');
-          if (section) section.style.display = (t === 'scanner' || t === 'scannerItems') ? 'block' : 'none';
-        };
-        typeSelect.onchange = updateVisibility;
-        updateVisibility();
-      }
+    const typeSelect = document.getElementById('fieldType');
+    const modeSelect = document.getElementById('mode_select');
+    if (!typeSelect) return;
+
+    const updateVisibility = () => {
+        const t = typeSelect.value;
+        const isSelectMode = modeSelect ? modeSelect.checked : false;
+
+        // Показываем выбор конкретного справочника, если тип "select" ИЛИ включен режим "Справочник"
+        const dictSection = document.getElementById('dictionarySection');
+        if (dictSection) {
+            dictSection.style.display = (t === 'select' || isSelectMode) ? 'block' : 'none';
+        }
+
+        // Показываем типы объектов для сканеров, или если выбран режим справочника (для фильтрации списка)
+        const allowedSection = document.getElementById('allowedTypesSection');
+        if (allowedSection) {
+            allowedSection.style.display = (t === 'scanner' || t === 'scannerItems' || isSelectMode) ? 'block' : 'none';
+        }
+    };
+
+    typeSelect.onchange = updateVisibility;
+    if (modeSelect) modeSelect.onchange = updateVisibility;
+    updateVisibility(); // Вызываем сразу при открытии модального окна
+}
 
       addField(bid, oid) { this.showModal('Новое поле', this.buildFieldModal({}), () => { const field = {}; if (!this.collectField(field)) return false; this.getOperation(bid, oid).fields.push(field); this.saveData(); this.render(); this.notify('✅ Добавлено'); return true; }, () => { this._setupFieldModalHandlers(); }); }
       editField(bid, oid, idx) { const f = this.getOperation(bid, oid).fields[idx]; this.showModal('Редактировать', this.buildFieldModal(f), () => { if (!this.collectField(f)) return false; this.saveData(); this.render(); this.notify('✅ Обновлено'); return true; }, () => { this._setupFieldModalHandlers(); }); }
