@@ -19,7 +19,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .header-btn:hover { background: #e2e8f0; }
 .header-btn.active { background: #475569; color: white; }
 .user-name { font-size: 14px; font-weight: 500; color: #475569; }
-.user-role { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
 .user-warehouse { font-size: 11px; color: #64748b; margin-top: 2px; }
 .layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
 .sidebar { width: 280px; background: white; border-right: 1px solid #e2e8f0; padding: 24px 16px; overflow-y: auto; flex-shrink: 0; }
@@ -576,7 +575,6 @@ ${showSettings ? `<button class="header-btn" id="btn-settings" onclick="window.a
 <div class="user-menu-trigger" ${this.isAdmin() ? 'onclick="window.app.toggleUserMenu()"' : ''}>
 <div>
 <div class="user-name">${this.currentUser.name}${this.isAdmin() ? '<span class="user-menu-arrow">▼</span>' : ''}</div>
-<div class="user-role">${this.currentUser.role === 'admin' ? 'Администратор' : 'Пользователь'}</div>
 <div class="user-warehouse">🏭 ${warehouseText}</div>
 </div>
 </div>
@@ -670,7 +668,7 @@ toggleCollapseTab(tabId, event) { if (event) event.stopPropagation(); const tab 
 renderWorkbookTabs() {
 const el = document.getElementById('workbookTabs'); if (!el) return;
 if (this.data.tabs.length === 0) { el.innerHTML = `<div class="workbook-tabs-empty">Откройте операцию из блока склада</div>`; return; }
-el.innerHTML = this.data.tabs.map(t => { const active = t.id === this.data.activeTabId ? 'active' : ''; const collapsed = t.collapsed ? 'collapsed' : ''; const unsaved = t.hasUnsaved ? '<span class="tab-unsaved"></span>' : ''; const collapseIcon = t.collapsed ? '▶' : '▼'; return `<div class="workbook-tab ${active} ${collapsed}" onclick="window.app.switchTab('${t.id}')"><span class="tab-icon">${t.opIcon}</span><span class="tab-name">${t.opName}</span>${unsaved}<div class="tab-controls"><button class="tab-ctrl-btn" onclick="window.app.toggleCollapseTab('${t.id}', event)">${collapseIcon}</button><button class="tab-ctrl-btn close" onclick="window.app.closeTab('${t.id}', event)">✕</button></div></div>`; }).join('');
+el.innerHTML = this.data.tabs.map(t => { const active = t.id === this.data.activeTabId ? 'active' : ''; const unsaved = t.hasUnsaved ? '<span class="tab-unsaved"></span>' : ''; return `<div class="workbook-tab ${active}" onclick="window.app.switchTab('${t.id}')"><span class="tab-icon">${t.opIcon}</span><span class="tab-name">${t.opName}</span>${unsaved}<div class="tab-controls"><button class="tab-ctrl-btn close" onclick="window.app.closeTab('${t.id}', event)">✕</button></div></div>`; }).join('');
 }
 renderForm(content) {
 const tab = this.getActiveTab(); if (!tab) { content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📭</div><p>Нет активной вкладки</p></div>`; return; }
