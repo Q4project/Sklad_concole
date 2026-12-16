@@ -757,29 +757,60 @@ content.innerHTML = `<div style="display:flex;gap:24px;align-items:flex-start;ma
 }
 renderSelectFromDict(field) { const dict = this.getDictionary(field.dictionaryId); if (!dict) return `<input type="text" placeholder="Справочник не найден" disabled>`; return `<select ${field.required?'required':''}><option value="">Выберите...</option>${dict.items.map(item => `<option value="${item.id}">${this.getItemLabel(item, dict)}</option>`).join('')}</select>`; }
 renderScannerSource(field, st) {
-if (st.source) {
-const { objType, dict, item } = st.source; const name = this.getItemLabel(item, dict); const code = item.values[dict.fields[0].name];
-const meta = dict.fields.slice(1).filter(f => f.type !== 'dictionary').map(f => `${f.name}: ${item.values[f.name]}`).filter(v => v && !v.endsWith(': ')).join(' · ');
-const iconMap = { 'Курьер':'🚴','Склад':'🏭','Клиент':'🏢','Пользователь':'👤','Офис':'🏛️','Груз':'📦' };
-return `<div class="scanner-result"><div class="scanner-result-icon">${iconMap[objType.values['Наименование']] || '📦'}</div><div class="scanner-result-info"><div class="scanner-result-type">${objType.values['Наименование']} <span class="prefix-badge">${objType.values['Префикс']}</span></div><div class="scanner-result-name">${name}</div><div class="scanner-result-meta">Код: ${code}${meta ? ' · ' + meta : ''}</div></div><button type="button" class="back-btn" onclick="window.app.clearScannerSource()">✕ Изменить</button></div>`;
-}
-let html = `<div class="scanner-row"><input type="text" id="scanner_source" placeholder="Отсканируйте ШК" ${st.sourceError ? 'style="border-color:#ef4444"' : ''}><button type="button" class="action-btn" onclick="window.app._pickerField=window.app._currentSourceField; window.app.openPicker('source')">Выбрать</button></div>`;
-if (st.sourceError) html += `<div class="scanner-error">⚠️ ${st.sourceError}</div>`;
-return html;
+    const modes = field.modes || ['scan'];
+    const canScan = modes.includes('scan');
+    const canSelect = modes.includes('select');
+    if (st.source) {
+        const { objType, dict, item } = st.source; const name = this.getItemLabel(item, dict); const code = item.values[dict.fields[0].name];
+        const meta = dict.fields.slice(1).filter(f => f.type !== 'dictionary').map(f => `${f.name}: ${item.values[f.name]}`).filter(v => v && !v.endsWith(': ')).join(' · ');
+        const iconMap = { 'Курьер':'🚴','Склад':'🏭','Клиент':'🏢','Пользователь':'👤','Офис':'🏛️','Груз':'📦' };
+        return `<div class="scanner-result"><div class="scanner-result-icon">${iconMap[objType.values['Наименование']] || '📦'}</div><div class="scanner-result-info"><div class="scanner-result-type">${objType.values['Наименование']} <span class="prefix-badge">${objType.values['Префикс']}</span></div><div class="scanner-result-name">${name}</div><div class="scanner-result-meta">Код: ${code}${meta ? ' · ' + meta : ''}</div></div><button type="button" class="back-btn" onclick="window.app.clearScannerSource()">✕ Изменить</button></div>`;
+    }
+    const inputHtml = `<input type="text" id="scanner_source" placeholder="${canScan ? 'Отсканируйте ШК' : 'Выберите из справочника'}" ${st.sourceError ? 'style="border-color:#ef4444"' : ''} ${!canScan ? 'readonly' : ''}>`;
+    const btnHtml = canSelect ? `<button type="button" class="action-btn" onclick="window.app._pickerField=window.app._currentSourceField; window.app.openPicker('source')">Выбрать</button>` : '';
+    let html = `<div class="scanner-row">${inputHtml}${btnHtml}</div>`;
+    if (st.sourceError) html += `<div class="scanner-error">⚠️ ${st.sourceError}</div>`;
+    return html;
 }
 renderScannerItems(field, st) {
-let controls = `<div class="work-area-controls"><input type="text" id="scanner_item" placeholder="Отсканируйте груз(ы)" ${!st.source ? 'disabled' : ''} ${st.itemError ? 'style="border-color:#ef4444"' : ''}><button type="button" class="action-btn" ${!st.source ? 'disabled' : ''} onclick="window.app._pickerField=window.app._currentItemsField; window.app.openPicker('item')">Добавить</button></div>`;
-if (st.itemError) controls += `<div style="padding: 0 20px 12px;"><div class="scanner-error">⚠️ ${st.itemError}</div></div>`;
-if (!st.source) controls += `<div style="padding: 0 20px 12px;"><div class="scanner-error">⚠️ Сначала укажите источник</div></div>`;
-let itemsHtml = '';
-if (st.items.length === 0) itemsHtml = `<div class="work-area-empty">📭 Пока пусто</div>`;
-else { itemsHtml = `<table class="work-area-table"><thead><tr><th>Тип</th><th>Код</th><th>Наименование</th><th>Владелец</th><th>Офис</th><th></th></tr></thead><tbody>`; st.items.forEach((i, idx) => { const owner = this.getOwnerName(i.item, i.dict); const office = this.getOfficeName(i.item, i.dict); itemsHtml += `<tr><td><span class="prefix-badge">${i.objType.values['Префикс']}</span> ${i.objType.values['Наименование']}</td><td><strong>${i.item.values[i.dict.fields[0].name]}</strong></td><td>${this.getItemLabel(i.item, i.dict)}</td><td>${owner ? `<span class="owner-badge">${owner}</span>` : '<span style="color:#94a3b8;">—</span>'}</td><td>${office ? `<span class="owner-badge">${office}</span>` : '<span style="color:#94a3b8;">—</span>'}</td><td style="text-align:right;"><button type="button" class="remove-row" onclick="window.app.removeItem(${idx})">✕</button></td></tr>`; }); itemsHtml += '</tbody></table>'; }
-return `<div class="work-area">${controls}${itemsHtml}</div>`;
+    const modes = field.modes || ['scan'];
+    const canScan = modes.includes('scan');
+    const canSelect = modes.includes('select');
+    const disabled = !st.source;
+    const inputHtml = `<input type="text" id="scanner_item" placeholder="${canScan ? 'Отсканируйте груз(ы)' : 'Выберите из справочника'}" ${disabled ? 'disabled' : ''} ${st.itemError ? 'style="border-color:#ef4444"' : ''} ${!canScan && !disabled ? 'readonly' : ''}>`;
+    const btnHtml = canSelect ? `<button type="button" class="action-btn" ${disabled ? 'disabled' : ''} onclick="window.app._pickerField=window.app._currentItemsField; window.app.openPicker('item')">Добавить</button>` : '';
+    let controls = `<div class="work-area-controls">${inputHtml}${btnHtml}</div>`;
+    if (st.itemError) controls += `<div style="padding: 0 20px 12px;"><div class="scanner-error">⚠️ ${st.itemError}</div></div>`;
+    if (!st.source) controls += `<div style="padding: 0 20px 12px;"><div class="scanner-error">⚠️ Сначала укажите источник</div></div>`;
+    let itemsHtml = '';
+    if (st.items.length === 0) itemsHtml = `<div class="work-area-empty">📭 Пока пусто</div>`;
+    else { itemsHtml = `<table class="work-area-table"><thead><tr><th>Тип</th><th>Код</th><th>Наименование</th><th>Владелец</th><th>Офис</th><th></th></tr></thead><tbody>`; st.items.forEach((i, idx) => { const owner = this.getOwnerName(i.item, i.dict); const office = this.getOfficeName(i.item, i.dict); itemsHtml += `<tr><td><span class="prefix-badge">${i.objType.values['Префикс']}</span> ${i.objType.values['Наименование']}</td><td><strong>${i.item.values[i.dict.fields[0].name]}</strong></td><td>${this.getItemLabel(i.item, i.dict)}</td><td>${owner ? `<span class="owner-badge">${owner}</span>` : '<span style="color:#94a3b8;">—</span>'}</td><td>${office ? `<span class="owner-badge">${office}</span>` : '<span style="color:#94a3b8;">—</span>'}</td><td style="text-align:right;"><button type="button" class="remove-row" onclick="window.app.removeItem(${idx})">✕</button></td></tr>`; }); itemsHtml += '</tbody></table>'; }
+    return `<div class="work-area">${controls}${itemsHtml}</div>`;
 }
 getOwnerName(item, dict) { const clientField = dict.fields.find(f => f.name === 'Клиент'); if (!clientField) return ''; return this.getDictFieldValue(item, clientField); }
 getOfficeName(item, dict) { const officeField = dict.fields.find(f => f.name === 'Офис'); if (!officeField) return ''; return this.getDictFieldValue(item, officeField); }
-handleScannerSourceEnter(event) { if (event.key !== 'Enter') return; event.preventDefault(); const input = document.getElementById('scanner_source'); const result = this.parseCode(input.value, this._currentSourceField); if (result.error) { this.setScannerState({ sourceError: result.error, source: null }); this.render(); return; } this.setScannerState({ source: { ...result, rawCode: input.value.trim() }, sourceError: null }); this.render(); setTimeout(() => { const ii = document.getElementById('scanner_item'); if (ii && !ii.disabled) ii.focus(); }, 50); }
-handleScannerItemEnter(event) { if (event.key !== 'Enter') return; event.preventDefault(); const input = document.getElementById('scanner_item'); const result = this.parseCode(input.value, this._currentItemsField); if (result.error) { this.setScannerState({ itemError: result.error }); this.render(); return; } this.pushItem(result); }
+handleScannerSourceEnter(event) {
+    if (event.key !== 'Enter') return;
+    const field = this._currentSourceField;
+    if (!field || !(field.modes || ['scan']).includes('scan')) return;
+    event.preventDefault();
+    const input = document.getElementById('scanner_source');
+    const result = this.parseCode(input.value, field);
+    if (result.error) { this.setScannerState({ sourceError: result.error, source: null }); this.render(); return; }
+    this.setScannerState({ source: { ...result, rawCode: input.value.trim() }, sourceError: null });
+    this.render();
+    setTimeout(() => { const ii = document.getElementById('scanner_item'); if (ii && !ii.disabled) ii.focus(); }, 50);
+}
+handleScannerItemEnter(event) {
+    if (event.key !== 'Enter') return;
+    const field = this._currentItemsField;
+    if (!field || !(field.modes || ['scan']).includes('scan')) return;
+    event.preventDefault();
+    const input = document.getElementById('scanner_item');
+    const result = this.parseCode(input.value, field);
+    if (result.error) { this.setScannerState({ itemError: result.error }); this.render(); return; }
+    this.pushItem(result);
+}
 openPicker(target) {
 const field = this._pickerField;
 if (!field) { this.notify('Поле не определено', true); return; }
@@ -1555,7 +1586,16 @@ document.getElementById('testReport').innerHTML = TestRunner.renderReport(report
 window.app = new App();
 window.app.init();
 document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') window.app.closeModal(); });
-document.addEventListener('keydown', (e) => { if (e.target.id === 'scanner_source') window.app.handleScannerSourceEnter(e); if (e.target.id === 'scanner_item') window.app.handleScannerItemEnter(e); });
+document.addEventListener('keydown', (e) => {
+    if (e.target.id === 'scanner_source') {
+        const field = window.app._currentSourceField;
+        if (field && (field.modes || ['scan']).includes('scan')) window.app.handleScannerSourceEnter(e);
+    }
+    if (e.target.id === 'scanner_item') {
+        const field = window.app._currentItemsField;
+        if (field && (field.modes || ['scan']).includes('scan')) window.app.handleScannerItemEnter(e);
+    }
+});
 document.addEventListener('click', (e) => { const w = document.getElementById('userMenuWrapper'); if (w && !w.contains(e.target)) w.classList.remove('open'); });
 }
 </script>
