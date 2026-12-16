@@ -720,7 +720,7 @@ toggleCollapseTab(tabId, event) { if (event) event.stopPropagation(); const tab 
 renderWorkbookTabs() {
 const el = document.getElementById('workbookTabs'); if (!el) return;
 if (this.data.tabs.length === 0) { el.innerHTML = `<div class="workbook-tabs-empty">Откройте операцию из блока склада</div>`; return; }
-el.innerHTML = this.data.tabs.map(t => { const active = t.id === this.data.activeTabId ? 'active' : ''; const collapsed = t.collapsed ? 'collapsed' : ''; const unsaved = t.hasUnsaved ? '<span class="tab-unsaved"></span>' : ''; const collapseIcon = t.collapsed ? '▶' : '▼'; return `<div class="workbook-tab ${active} ${collapsed}" onclick="window.app.switchTab('${t.id}')"><span class="tab-icon">${t.opIcon}</span><span class="tab-name">${t.opName}</span>${unsaved}<div class="tab-controls"><button class="tab-ctrl-btn" onclick="window.app.toggleCollapseTab('${t.id}', event)">${collapseIcon}</button><button class="tab-ctrl-btn close" onclick="window.app.closeTab('${t.id}', event)">✕</button></div></div>`; }).join('');
+el.innerHTML = this.data.tabs.map(t => { const active = t.id === this.data.activeTabId ? 'active' : ''; const unsaved = t.hasUnsaved ? '<span class="tab-unsaved"></span>' : ''; return `<div class="workbook-tab ${active}" onclick="window.app.switchTab('${t.id}')"><span class="tab-icon">${t.opIcon}</span><span class="tab-name">${t.opName}</span>${unsaved}<div class="tab-controls"><button class="tab-ctrl-btn close" onclick="window.app.closeTab('${t.id}', event)">✕</button></div></div>`; }).join('');
 }
 renderForm(content) {
 const tab = this.getActiveTab(); if (!tab) { content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📭</div><p>Нет активной вкладки</p></div>`; return; }
