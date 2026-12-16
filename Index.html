@@ -763,13 +763,53 @@ this.showModal(title, `<div class="picker-search"><input type="text" id="picker_
 filterPicker(value) { const listEl = document.getElementById('picker_list'); if (listEl && this._pickerRender) listEl.innerHTML = this._pickerRender(value); }
 pickItem(dictId, itemId, target) { const dict = this.getDictionary(dictId); const item = dict.items.find(i => i.id === itemId); const objType = this.getObjTypeByDictId(dictId); if (!item || !objType) return; const result = { objType, dict, item, code: item.values[dict.fields[0].name] }; this.closeModal(); if (target === 'source') { this.setScannerState({ source: result, sourceError: null }); this.render(); } else { this.pushItem(result); } }
 pushItem(result) {
-const st = this.getScannerState();
-const isDup = st.items.some(i => i.dict.id === result.dict.id && i.item.id === result.item.id);
-if (isDup) { this.setScannerState({ itemError: `Объект "${this.getItemLabel(result.item, result.dict)}" уже добавлен` }); this.render(); return; }
-const stock = this.calculateStock(); const onStock = stock.find(s => s.code === result.code && s.qty > 0);
-if (onStock) { this.setScannerState({ itemError: `⚠️ Груз уже на складе (остаток: ${onStock.qty})` }); this.render(); return; }
-const newItems = [...st.items, result]; this.setScannerState({ items: newItems, itemError: null }); this.render();
-setTimeout(() => { const ii = document.getElementById('scanner_item'); if (ii) { ii.value = ''; ii.focus(); } }, 50);
+    const tab = this.getActiveTab();
+    const op = tab ? this.getOperation(tab.blockId, tab.opId) : null;
+    const opType = op ? op.docType : 'PR';
+
+    const st = this.getScannerState();
+    const isDup = st.items.some(i => i.dict.id === result.dict.id && i.item.id === result.item.id);
+    if (isDup) {
+        this.setScannerState({ itemError: `Объект "${this.getItemLabel(result.item, result.dict)}" уже добавлен в этот документ` });
+        this.render();
+        return;
+    }
+
+    const stock = this.calculateStock();
+    const onStock = stock.find(s => s.code === result.code);
+    const qty = onStock ? onStock.qty : 0;
+
+    // Разная логика для разных типов операций
+    if (opType === 'PR') {
+        // Приёмка: блокировать, если груз уже на складе (защита от дублей)
+        if (qty > 0) {
+            this.setScannerState({ itemError: `⚠️ Груз уже на складе (остаток: ${qty})` });
+            this.render();
+            return;
+        }
+    } else if (opType === 'PD') {
+        // Списание: блокировать, если груза НЕТ на складе
+        if (qty <= 0) {
+            this.setScannerState({ itemError: `⚠️ Груза нет на складе (остаток: ${qty}). Нельзя списать то, чего нет.` });
+            this.render();
+            return;
+        }
+    } else if (opType === 'PM') {
+        // Перемещение: блокировать, если груза НЕТ на складе
+        if (qty <= 0) {
+            this.setScannerState({ itemError: `⚠️ Груза нет на складе (остаток: ${qty}). Нельзя переместить то, чего нет.` });
+            this.render();
+            return;
+        }
+    }
+
+    const newItems = [...st.items, result];
+    this.setScannerState({ items: newItems, itemError: null });
+    this.render();
+    setTimeout(() => {
+        const ii = document.getElementById('scanner_item');
+        if (ii) { ii.value = ''; ii.focus(); }
+    }, 50);
 }
 clearScannerSource() { this.setScannerState({ source: null, sourceError: null, items: [], itemError: null }); this.render(); }
 removeItem(idx) { const st = this.getScannerState(); const newItems = [...st.items]; newItems.splice(idx, 1); this.setScannerState({ items: newItems }); this.render(); }
