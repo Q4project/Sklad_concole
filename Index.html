@@ -708,9 +708,8 @@ renderSelectFromDict(field) { const dict = this.getDictionary(field.dictionaryId
 renderScannerSource(field, st) {
 if (st.source) {
 const { objType, dict, item } = st.source; const name = this.getItemLabel(item, dict); const code = item.values[dict.fields[0].name];
-const meta = dict.fields.slice(1).filter(f => f.type !== 'dictionary').map(f => `${f.name}: ${item.values[f.name]}`).filter(v => v && !v.endsWith(': ')).join(' · ');
 const iconMap = { 'Курьер':'🚴','Склад':'🏭','Клиент':'🏢','Пользователь':'👤','Офис':'🏛️','Груз':'📦' };
-return `<div class="scanner-result"><div class="scanner-result-icon">${iconMap[objType.values['Наименование']] || '📦'}</div><div class="scanner-result-info"><div class="scanner-result-type">${objType.values['Наименование']} <span class="prefix-badge">${objType.values['Префикс']}</span></div><div class="scanner-result-name">${name}</div><div class="scanner-result-meta">Код: ${code}${meta ? ' · ' + meta : ''}</div></div><button type="button" class="back-btn" onclick="window.app.clearScannerSource()">✕ Изменить</button></div>`;
+return `<div class="scanner-result"><div class="scanner-result-icon">${iconMap[objType.values['Наименование']] || '📦'}</div><div class="scanner-result-info"><div class="scanner-result-type">${objType.values['Наименование']}</div><div class="scanner-result-name">${name}</div><div class="scanner-result-meta">${code}</div></div><button type="button" class="back-btn" onclick="window.app.clearScannerSource()">✕ Изменить</button></div>`;
 }
 let html = `<div class="scanner-row"><input type="text" id="scanner_source" placeholder="Отсканируйте ШК" ${st.sourceError ? 'style="border-color:#ef4444"' : ''}><button type="button" class="action-btn" onclick="window.app._pickerField=window.app._currentSourceField; window.app.openPicker('source')">Выбрать</button></div>`;
 if (st.sourceError) html += `<div class="scanner-error">⚠️ ${st.sourceError}</div>`;
