@@ -319,6 +319,7 @@ this.editingBlock = null; this.editingOperation = null; this.editingDictionary =
 this.dictSubTab = 'items';
 this.docsFilters = { dateFrom: '', dateTo: '', type: '', search: '' };
 this.stockFilters = { client: '', block: '', search: '' };
+this.currentRegister = 'warehouse'; // warehouse, courier, client
 this._saveDebounce = null;
 this._pickerRender = null;
 this._pickerField = null;
@@ -1321,25 +1322,129 @@ this.saveData(); this.render(); this.notify('✅ Добавлен'); return true
 editDictItem(did, iid) { const dict = this.getDictionary(did); const item = dict.items.find(i=>i.id===iid); let fieldsHtml = dict.fields.map(f => this.buildDictFieldInput(f, dict, item)).join(''); this.showModal(`Редактировать: ${dict.name}`, fieldsHtml, () => { for (let f of dict.fields) { const val = document.getElementById(`val_${f.name.replace(/\s/g,'_')}`).value.trim(); if (!val && f.required) { this.notify(`"${f.name}" обязательно`, true); return false; } item.values[f.name] = val; } this.saveData(); this.render(); this.notify('✅ Обновлено'); return true; }); }
 buildDictFieldInput(f, dict, item) { const cur = item ? (item.values[f.name]||'') : ''; if (f.type === 'dictionary') { let opts; if (f.refDictId === 'self') opts = this.data.dictionaries.filter(d => d.id !== dict.id).map(d => `<option value="${d.id}" ${cur===d.id?'selected':''}>${d.name}</option>`).join(''); else { const refDict = this.getDictionary(f.refDictId); opts = refDict ? `<option value="">Выберите...</option>` + refDict.items.map(i => `<option value="${i.id}" ${cur===i.id?'selected':''}>${this.getItemLabel(i, refDict)}</option>`).join('') : `<option value="">—</option>`; } return `<div class="form-group"><label>${f.name}${f.required ? ' *' : ''}</label><select id="val_${f.name.replace(/\s/g,'_')}">${opts}</select></div>`; } const note = (dict.id === 'objects' && f.name === 'Код') ? '<div style="font-size:11px;color:#94a3b8;font-style:italic;margin-top:4px;">Для интеграций</div>' : ''; return `<div class="form-group"><label>${f.name}${f.required ? ' *' : ''}</label><input type="${f.type}" id="val_${f.name.replace(/\s/g,'_')}" value="${cur}">${note}</div>`; }
 deleteDictItem(did, iid) { if(!confirm('Удалить?')) return; this.getDictionary(did).items = this.getDictionary(did).items.filter(i=>i.id!==iid); this.saveData(); this.render(); this.notify('🗑️ Удалён'); }
-renderRegisters(content) {
-const stock = this.calculateStock();
-const clients = [...new Set(stock.map(s => s.owner))].sort();
-const blocks = [...new Set(stock.map(s => s.blockName))].sort();
-const filtered = stock.filter(s => { if (this.stockFilters.client && s.owner !== this.stockFilters.client) return false; if (this.stockFilters.block && s.blockName !== this.stockFilters.block) return false; if (this.stockFilters.search && !s.name.toLowerCase().includes(this.stockFilters.search.toLowerCase()) && !s.code.toLowerCase().includes(this.stockFilters.search.toLowerCase())) return false; return true; }).sort((a,b) => a.name.localeCompare(b.name));
-content.innerHTML = `<div class="docs-container"><h1 class="page-title">Регистры</h1><p class="page-subtitle">Остатки грузов на складе</p>
-<div style="background:white;border-radius:12px;padding:20px;margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:end;">
-<div class="form-group" style="margin-bottom:0;flex:1;min-width:150px;"><label style="font-size:12px;">Клиент</label><select onchange="window.app.setStockFilter('client', this.value)" style="width:100%;padding:8px 12px;font-size:14px;border:1px solid #e2e8f0;border-radius:8px;"><option value="">Все</option>${clients.map(c => `<option value="${c}" ${this.stockFilters.client===c?'selected':''}>${c}</option>`).join('')}</select></div>
-<div class="form-group" style="margin-bottom:0;flex:1;min-width:150px;"><label style="font-size:12px;">Блок</label><select onchange="window.app.setStockFilter('block', this.value)" style="width:100%;padding:8px 12px;font-size:14px;border:1px solid #e2e8f0;border-radius:8px;"><option value="">Все</option>${blocks.map(b => `<option value="${b}" ${this.stockFilters.block===b?'selected':''}>${b}</option>`).join('')}</select></div>
-<div class="form-group" style="margin-bottom:0;flex:1;min-width:150px;"><label style="font-size:12px;">Поиск</label><input type="text" placeholder="Код или название..." value="${this.stockFilters.search}" oninput="window.app.setStockFilter('search', this.value)" style="width:100%;padding:8px 12px;font-size:14px;border:1px solid #e2e8f0;border-radius:8px;"></div>
-</div>
-${filtered.length === 0 ? `<div class="empty-state"><div class="empty-state-icon">📭</div><p>Нет остатков</p></div>` : `<table class="docs-table"><thead><tr><th>Код</th><th>Наименование</th><th>Владелец</th><th>Блок</th><th>Остаток</th></tr></thead><tbody>${filtered.map(s => `<tr><td><span class="code-badge">${s.code}</span></td><td>${s.name}</td><td><span class="owner-badge">${s.owner}</span></td><td>${s.blockName}</td><td class="${s.qty > 0 ? 'stock-positive' : s.qty < 0 ? 'stock-negative' : 'stock-zero'}">${s.qty > 0 ? '+' : ''}${s.qty}</td></tr>`).join('')}</tbody></table>`}
-<div style="margin-top: 16px; color: #64748b; font-size: 13px;">Позиций: <strong>${filtered.length}</strong> · Всего: <strong>${filtered.reduce((s,i) => s + i.qty, 0)}</strong></div></div>`;
+calculateRegister(registerType) {
+    const records = [];
+    let recordNum = 0;
+    
+    this.data.documents.forEach(doc => {
+        if (!doc.items || doc.items.length === 0) return;
+        
+        doc.items.forEach(item => {
+            let change = 0;
+            let owner = item.owner || '—';
+            
+            if (registerType === 'warehouse') {
+                // Регистр склада: PR +1, PD -1
+                if (doc.type === 'PR') change = 1;
+                else if (doc.type === 'PD') change = -1;
+            } 
+            else if (registerType === 'courier') {
+                // Регистр курьера: если source — курьер
+                if (doc.source && doc.source.type === 'Курьер') {
+                    if (doc.type === 'PR') change = -1; // Курьер отдал груз на склад
+                }
+            } 
+            else if (registerType === 'client') {
+                // Регистр клиента: owner — клиент
+                // PD: клиент получил груз (+1)
+                // PR: если source — клиент, то клиент отдал (-1)
+                if (doc.type === 'PD') {
+                    change = 1;
+                } else if (doc.type === 'PR' && doc.source && doc.source.type === 'Клиент') {
+                    change = -1;
+                }
+            }
+            
+            if (change !== 0) {
+                recordNum++;
+                records.push({
+                    num: recordNum,
+                    cargo: item.name,
+                    cargoCode: item.code,
+                    owner: owner,
+                    change: change,
+                    docNumber: doc.number,
+                    docDate: doc.date,
+                    operationName: doc.operationName
+                });
+            }
+        });
+    });
+    
+    return records;
 }
-setStockFilter(key, value) { this.stockFilters[key] = value; this.render(); }
-setDocFilter(key, value) { this.docsFilters[key] = value; this.render(); }
-showModal(title, contentHtml, onSave, onShow, readOnly = false) { const modal = document.getElementById('modal'); const modalContent = document.getElementById('modalContent'); const actionsHtml = readOnly ? `<div class="modal-actions"><button class="submit-btn" onclick="window.app.closeModal()">Закрыть</button></div>` : `<div class="modal-actions"><button class="cancel-btn" onclick="window.app.closeModal()">Отмена</button><button class="submit-btn" id="modalSaveBtn">Сохранить</button></div>`; modalContent.innerHTML = `<h3 class="modal-title">${title}</h3>${contentHtml}${actionsHtml}`; modalContent.classList.toggle('wide', title.startsWith('📄') || title.startsWith('🧪')); modal.classList.add('show'); if (!readOnly) document.getElementById('modalSaveBtn').onclick = () => { const r = onSave(); if (r !== false) this.closeModal(); }; if (onShow) onShow(); }
-closeModal() { document.getElementById('modal').classList.remove('show'); this._pickerRender = null; }
-notify(msg, isError = false) { const n = document.getElementById('notification'); n.textContent = msg; n.className = 'notification show' + (isError ? ' error' : ''); setTimeout(() => n.classList.remove('show'), 2500); }
+
+renderRegisters(content) {
+    const registers = [
+        { id: 'warehouse', name: 'Остатки грузов на складе', icon: '🏭' },
+        { id: 'courier', name: 'Остатки грузов на курьере', icon: '🚴' },
+        { id: 'client', name: 'Остатки грузов у клиента', icon: '🏛️' }
+    ];
+    
+    const currentReg = registers.find(r => r.id === this.currentRegister) || registers[0];
+    const records = this.calculateRegister(this.currentRegister);
+    
+    // Фильтрация
+    const filtered = records.filter(r => {
+        if (this.stockFilters.search) {
+            const s = this.stockFilters.search.toLowerCase();
+            if (!r.cargo.toLowerCase().includes(s) && !r.cargoCode.toLowerCase().includes(s) && !r.owner.toLowerCase().includes(s)) {
+                return false;
+            }
+        }
+        return true;
+    });
+    
+    const totalChange = filtered.reduce((sum, r) => sum + r.change, 0);
+    
+    let chipsHtml = registers.map(reg => 
+        `<div class="doc-type-chip ${this.currentRegister === reg.id ? 'active' : ''}" onclick="window.app.setRegister('${reg.id}')">${reg.icon} ${reg.name}</div>`
+    ).join('');
+    
+    let tableHtml = '';
+    if (filtered.length === 0) {
+        tableHtml = `<div class="empty-state"><div class="empty-state-icon">📭</div><p>Нет записей в регистре</p></div>`;
+    } else {
+        tableHtml = `<table class="docs-table"><thead><tr><th>№</th><th>Груз</th><th>Код</th><th>Владелец (Клиент)</th><th>Изменение</th><th>Документ</th><th>Операция</th></tr></thead><tbody>${filtered.map(r => 
+            `<tr>
+                <td><strong>${r.num}</strong></td>
+                <td>${r.cargo}</td>
+                <td><span class="code-badge">${r.cargoCode}</span></td>
+                <td><span class="owner-badge">${r.owner}</span></td>
+                <td class="${r.change > 0 ? 'stock-positive' : 'stock-negative'}" style="font-size:16px;font-weight:700;">${r.change > 0 ? '+' : ''}${r.change}</td>
+                <td><span class="doc-number">${r.docNumber}</span></td>
+                <td>${r.operationName}</td>
+            </tr>`
+        ).join('')}</tbody></table>`;
+    }
+    
+    content.innerHTML = `<div class="docs-container">
+        <h1 class="page-title">Регистры</h1>
+        <p class="page-subtitle">Движение грузов по объектам</p>
+        <div class="doc-type-chips">${chipsHtml}</div>
+        <div style="background:white;border-radius:12px;padding:20px;margin-bottom:16px;">
+            <div class="form-group" style="margin-bottom:0;">
+                <label>Поиск</label>
+                <input type="text" placeholder="Груз, код или владелец..." value="${this.stockFilters.search}" oninput="window.app.setRegisterSearch(this.value)" style="width:100%;padding:10px 14px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;">
+            </div>
+        </div>
+        ${tableHtml}
+        <div style="margin-top:16px;color:#64748b;font-size:13px;">
+            Записей: <strong>${filtered.length}</strong> · 
+            Итого изменение: <strong class="${totalChange > 0 ? 'stock-positive' : totalChange < 0 ? 'stock-negative' : 'stock-zero'}">${totalChange > 0 ? '+' : ''}${totalChange}</strong>
+        </div>
+    </div>`;
+}
+
+setRegister(registerId) { 
+    this.currentRegister = registerId; 
+    this.stockFilters.search = ''; 
+    this.render(); 
+}
+
+setRegisterSearch(value) { 
+    this.stockFilters.search = value; 
+    this.render(); 
 }
 const TestRunner = {
 active: false,
