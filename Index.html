@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>SKLAD - Система управления складом</title>
+<title>💣SKLAD - Система управления складом</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -546,7 +546,7 @@ handleLogout() { this.currentUser = null; this.currentView = 'login'; localStora
 renderLogin() {
 document.getElementById('app').innerHTML = `
 <div class="login-page"><div class="login-card">
-<div class="login-logo">SKLAD</div><div class="login-subtitle">Система управления складом</div>
+<div class="login-logo">💣SKLAD</div><div class="login-subtitle">Система управления складом</div>
 <div class="login-error ${this._loginError ? 'show' : ''}">${this._loginError}</div>
 <form onsubmit="window.app.handleLogin(event)">
 <div class="form-group"><label>Логин</label><input type="text" id="login_input" autofocus></div>
@@ -565,7 +565,7 @@ const warehouse = this.getUserWarehouse();
 const warehouseText = warehouse ? this.getItemLabel(warehouse, this.getDictionary('warehouses')) : 'Не назначен';
 app.innerHTML = `
 <header class="header">
-<div class="logo" onclick="window.app.goHome()">SKLAD</div>
+<div class="logo" onclick="window.app.goHome()">💣SKLAD</div>
 <div class="header-actions">
 ${showDocs ? `<button class="header-btn" id="btn-docs" onclick="window.app.showDocuments()">📋 Документы</button>` : ''}
 ${showRegisters ? `<button class="header-btn" id="btn-reg" onclick="window.app.showRegisters()">📊 Регистры</button>` : ''}
