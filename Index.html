@@ -701,7 +701,7 @@ const hasItems = op.fields.some(f => f.type === 'scannerItems');
 const hasScanner = op.fields.some(f => f.type === 'scanner');
 const isScannerOp = hasItems || hasScanner;
 const finishDisabled = isScannerOp ? (st.items.length === 0 || !st.source) : false;
-const footerHtml = `<div class="form-footer"><div class="footer-summary">${isScannerOp ? `Кол-во: <strong>${st.items.length}</strong>` : 'Заполните все поля'}</div><button type="button" class="finish-btn" ${finishDisabled ? 'disabled' : ''} onclick="window.app.finishOperation()">✓ Завершить и создать документ</button></div>`;
+const footerHtml = `<div class="form-footer"><div class="footer-summary">${isScannerOp ? `Кол-во: <strong>${st.items.length}</strong>` : 'Заполните все поля'}</div><button type="button" class="finish-btn" ${finishDisabled ? 'disabled' : ''} onclick="window.app.finishOperation()">✓ Завершить</button></div>`;
 content.innerHTML = `<div class="form-container"><div class="form-header"><div><h2 class="form-title">${op.icon || '📋'} ${op.name}</h2>${warehouseInfo}</div><button class="back-btn" onclick="window.app.selectBlock('${block.id}')">← Назад</button></div><form onsubmit="event.preventDefault(); window.app.finishOperation();">${fieldsHtml}${footerHtml}</form></div>`;
 }
 renderSelectFromDict(field) { const dict = this.getDictionary(field.dictionaryId); if (!dict) return `<input type="text" placeholder="Справочник не найден" disabled>`; return `<select ${field.required?'required':''}><option value="">Выберите...</option>${dict.items.map(item => `<option value="${item.id}">${this.getItemLabel(item, dict)}</option>`).join('')}</select>`; }
