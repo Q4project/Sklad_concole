@@ -575,7 +575,7 @@ ${showSettings ? `<button class="header-btn" id="btn-settings" onclick="window.a
 <div class="user-menu-trigger" ${this.isAdmin() ? 'onclick="window.app.toggleUserMenu()"' : ''}>
 <div>
 <div class="user-name">${this.currentUser.name}${this.isAdmin() ? '<span class="user-menu-arrow">▼</span>' : ''}</div>
-<div class="user-warehouse">🏭 ${warehouseText}</div>
+<div class="user-warehouse">${(this.getDictionary('warehouses')||{}).icon || '🏭'} ${warehouseText}</div>
 </div>
 </div>
 ${this.isAdmin() ? `<div class="user-dropdown" id="userDropdown">
@@ -708,8 +708,9 @@ renderSelectFromDict(field) { const dict = this.getDictionary(field.dictionaryId
 renderScannerSource(field, st) {
 if (st.source) {
 const { objType, dict, item } = st.source; const name = this.getItemLabel(item, dict); const code = item.values[dict.fields[0].name];
-const iconMap = { 'Курьер':'🚴','Склад':'🏭','Клиент':'🏢','Пользователь':'👤','Офис':'🏛️','Груз':'📦' };
-return `<div class="scanner-result"><div class="scanner-result-icon">${iconMap[objType.values['Наименование']] || '📦'}</div><div class="scanner-result-info"><div class="scanner-result-type">${objType.values['Наименование']}</div><div class="scanner-result-name">${name}</div><div class="scanner-result-meta">${code}</div></div><button type="button" class="back-btn" onclick="window.app.clearScannerSource()">✕ Изменить</button></div>`;
+const linkedDict = this.getDictionary(objType.values['Связанный справочник']);
+const icon = (linkedDict && linkedDict.icon) ? linkedDict.icon : '📦';
+return `<div class="scanner-result"><div class="scanner-result-icon">${icon}</div><div class="scanner-result-info"><div class="scanner-result-type">${objType.values['Наименование']}</div><div class="scanner-result-name">${name}</div><div class="scanner-result-meta">${code}</div></div><button type="button" class="back-btn" onclick="window.app.clearScannerSource()">✕ Изменить</button></div>`;
 }
 let html = `<div class="scanner-row"><input type="text" id="scanner_source" placeholder="Отсканируйте ШК" ${st.sourceError ? 'style="border-color:#ef4444"' : ''}><button type="button" class="action-btn" onclick="window.app._pickerField=window.app._currentSourceField; window.app.openPicker('source')">Выбрать</button></div>`;
 if (st.sourceError) html += `<div class="scanner-error">⚠️ ${st.sourceError}</div>`;
@@ -755,7 +756,7 @@ this._pickerActiveTab = 0;
 const renderTabs = () => {
 if (dictEntries.length === 1) return '';
 return `<div class="sub-tabs" style="margin-bottom:12px;">${dictEntries.map((t, i) =>
-`<button class="sub-tab ${i===this._pickerActiveTab?'active':''}" onclick="window.app._pickerActiveTab=${i}; window.app._renderPickerList()">${t.objType.values['Префикс']} ${t.objType.values['Наименование']}</button>`
+`<button class="sub-tab ${i===this._pickerActiveTab?'active':''}" onclick="window.app._pickerActiveTab=${i}; window.app._renderPickerList()">${(t.dict&&t.dict.icon)?t.dict.icon:'📦'} ${t.objType.values['Наименование']}</button>`
 ).join('')}</div>`;
 };
 this._renderPickerList = () => {
