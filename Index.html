@@ -773,7 +773,7 @@ fieldsHtml += `</div>`;
 });
 const hasItems = op.fields.some(f => f.type === 'scannerItems');
 const showCountInFooter = op.fields.some(f => (f.type === 'scannerItems' || f.type === 'scanner') && f.showCount !== false);
-const footerHtml = hasItems ? `<div class="form-footer"><div class="footer-summary">${showCountInFooter ? `Кол-во объектов: <strong>${st.items.length}</strong>` : ''}</div><button type="button" class="finish-btn" ${st.items.length === 0 || !st.source ? 'disabled' : ''} onclick="window.app.finishReceiving()">✓ Завершить</button></div>` : `<button type="submit" class="submit-btn">Сохранить</button>`;
+const footerHtml = `<div class="form-footer"><div class="footer-summary">${hasItems ? `Кол-во объектов: <strong>${st.items.length}</strong>` : 'Заполните все поля'}</div><button type="button" class="finish-btn" ${hasItems && (st.items.length === 0 || !st.source) ? 'disabled' : ''} onclick="window.app.finishOperation()">✓ Завершить и создать документ</button></div>`;
 content.innerHTML = `<div class="form-container"><div class="form-header"><div><h2 class="form-title">${op.icon || '📋'} ${op.name}</h2>${warehouseInfo}</div><button class="back-btn" onclick="window.app.selectBlock('${block.id}')">← Назад</button></div><form onsubmit="window.app.submitForm(event)">${fieldsHtml}${footerHtml}</form></div>`;
 }
 renderSelectFromDict(field) { const dict = this.getDictionary(field.dictionaryId); if (!dict) return `<input type="text" placeholder="Справочник не найден" disabled>`; return `<select ${field.required?'required':''}><option value="">Выберите...</option>${dict.items.map(item => `<option value="${item.id}">${this.getItemLabel(item, dict)}</option>`).join('')}</select>`; }
@@ -850,21 +850,133 @@ setTimeout(() => { const ii = document.getElementById('scanner_item'); if (ii) {
 }
 clearScannerSource() { this.setScannerState({ source: null, sourceError: null, items: [], itemError: null }); this.render(); }
 removeItem(idx) { const st = this.getScannerState(); const newItems = [...st.items]; newItems.splice(idx, 1); this.setScannerState({ items: newItems }); this.render(); }
-finishReceiving() {
-const tab = this.getActiveTab(); if (!tab) return; const st = this.getScannerState(); if (st.items.length === 0 || !st.source) return;
-const op = this.getOperation(tab.blockId, tab.opId);
-const docInfo = OP_DOC_MAP[op.docType] || OP_DOC_MAP[op.id] || { prefix: 'PR', name: 'Поступление' };
-const number = this.generateDocNumber(docInfo.prefix);
-const warehouse = this.getUserWarehouse();
-const warehouseName = warehouse ? this.getItemLabel(warehouse, this.getDictionary('warehouses')) : 'Неизвестный склад';
-const doc = { id: this.generateId(), number, type: docInfo.prefix, typeName: docInfo.name, date: new Date().toISOString(), blockId: tab.blockId, blockName: tab.blockName, operationId: op.id, operationName: op.name, createdBy: this.currentUser.id, createdByName: this.currentUser.name, warehouseId: this.currentUser.warehouseId, warehouseName: warehouseName, source: { type: st.source.objType.values['Наименование'], code: st.source.item.values[st.source.dict.fields[0].name], name: this.getItemLabel(st.source.item, st.source.dict) }, items: st.items.map(i => ({ type: i.objType.values['Наименование'], code: i.item.values[i.dict.fields[0].name], name: this.getItemLabel(i.item, i.dict), owner: this.getOwnerName(i.item, i.dict) })), itemCount: st.items.length };
-this.data.documents.push(doc);
-const idx = this.data.tabs.findIndex(t => t.id === tab.id); this.data.tabs.splice(idx, 1);
-const newActive = this.data.tabs[idx] || this.data.tabs[idx - 1] || null; this.data.activeTabId = newActive?.id || null;
-if (newActive) { this.currentBlock = newActive.blockId; this.currentOperation = newActive.opId; } else { this.currentView = 'operations'; }
-this.saveData(); this.notify(`✅ Документ ${number} создан`); this.render();
+finishOperation() {
+    const tab = this.getActiveTab(); 
+    if (!tab) return; 
+    const op = this.getOperation(tab.blockId, tab.opId);
+    if (!op) return;
+    
+    const docInfo = OP_DOC_MAP[op.docType] || OP_DOC_MAP[op.id] || { prefix: 'PR', name: 'Поступление' };
+    const warehouse = this.getUserWarehouse();
+    const warehouseName = warehouse ? this.getItemLabel(warehouse, this.getDictionary('warehouses')) : 'Неизвестный склад';
+    
+    // Проверяем, есть ли в операции поля сканера
+    const hasScannerFields = op.fields.some(f => f.type === 'scanner' || f.type === 'scannerItems');
+    
+    let sourceData = null;
+    let itemsData = [];
+    let formData = {};
+    
+    if (hasScannerFields) {
+        // Для операций со сканером (Приёмка)
+        const st = this.getScannerState();
+        if (st.items.length === 0 || !st.source) {
+            this.notify('⚠️ Укажите источник и добавьте грузы', true);
+            return;
+        }
+        sourceData = { 
+            type: st.source.objType.values['Наименование'], 
+            code: st.source.item.values[st.source.dict.fields[0].name], 
+            name: this.getItemLabel(st.source.item, st.source.dict) 
+        };
+        itemsData = st.items.map(i => ({ 
+            type: i.objType.values['Наименование'], 
+            code: i.item.values[i.dict.fields[0].name], 
+            name: this.getItemLabel(i.item, i.dict), 
+            owner: this.getOwnerName(i.item, i.dict) 
+        }));
+    } else {
+        // Для обычных операций (Списание, Перемещение) — собираем данные из полей формы
+        const form = document.querySelector('form');
+        if (!form) { this.notify('⚠️ Форма не найдена', true); return; }
+        
+        const inputs = form.querySelectorAll('input, select, textarea');
+        let hasEmptyRequired = false;
+        
+        op.fields.forEach((field, idx) => {
+            const input = inputs[idx];
+            if (!input) return;
+            
+            const value = input.value.trim();
+            formData[field.name] = value;
+            
+            if (field.required && !value) {
+                hasEmptyRequired = true;
+                input.style.borderColor = '#ef4444';
+            } else {
+                input.style.borderColor = '';
+            }
+        });
+        
+        if (hasEmptyRequired) {
+            this.notify('⚠️ Заполните все обязательные поля', true);
+            return;
+        }
+        
+        // Для списания/перемещения создаём "виртуальные" items из полей
+        const articleField = op.fields.find(f => f.name.toLowerCase().includes('артикул') || f.name.toLowerCase().includes('номер'));
+        const qtyField = op.fields.find(f => f.name.toLowerCase().includes('количеств'));
+        
+        if (articleField && formData[articleField.name]) {
+            itemsData = [{
+                type: 'Товар',
+                code: formData[articleField.name],
+                name: formData[articleField.name],
+                owner: formData['Получатель'] || formData['Куда'] || '—'
+            }];
+        }
+        
+        sourceData = {
+            type: 'Операция',
+            code: op.id,
+            name: op.name
+        };
+    }
+    
+    // Создаём документ
+    const number = this.generateDocNumber(docInfo.prefix);
+    const doc = { 
+        id: this.generateId(), 
+        number, 
+        type: docInfo.prefix, 
+        typeName: docInfo.name, 
+        date: new Date().toISOString(), 
+        blockId: tab.blockId, 
+        blockName: tab.blockName, 
+        operationId: op.id, 
+        operationName: op.name, 
+        createdBy: this.currentUser.id, 
+        createdByName: this.currentUser.name, 
+        warehouseId: this.currentUser.warehouseId, 
+        warehouseName: warehouseName, 
+        source: sourceData, 
+        items: itemsData, 
+        itemCount: itemsData.length,
+        formData: hasScannerFields ? null : formData  // Сохраняем данные формы для обычных операций
+    };
+    
+    this.data.documents.push(doc);
+    
+    // Удаляем вкладку
+    const idx = this.data.tabs.findIndex(t => t.id === tab.id); 
+    this.data.tabs.splice(idx, 1);
+    const newActive = this.data.tabs[idx] || this.data.tabs[idx - 1] || null; 
+    this.data.activeTabId = newActive?.id || null;
+    if (newActive) { 
+        this.currentBlock = newActive.blockId; 
+        this.currentOperation = newActive.opId; 
+    } else { 
+        this.currentView = 'operations'; 
+    }
+    
+    this.saveData(); 
+    this.notify(`✅ Документ ${number} создан`); 
+    this.render();
 }
-submitForm(e) { e.preventDefault(); const tab = this.getActiveTab(); if (tab) { tab.hasUnsaved = false; this.saveData(); } this.notify('✅ Операция сохранена'); setTimeout(() => this.selectBlock(this.currentBlock), 1000); }
+submitForm(e) { 
+    e.preventDefault(); 
+    this.finishOperation(); 
+}
 renderSettings(content) {
 let panelHtml = '';
 if (this.settingsTab === 'blocks') panelHtml = this.renderBlocksSettings();
