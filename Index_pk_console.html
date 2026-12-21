@@ -623,7 +623,7 @@ const sidebar = document.getElementById('sidebar');
 if (['settings','documents','dictionaries','registers'].includes(this.currentView)) { sidebar.innerHTML = `<div class="sidebar-title">Навигация</div><div class="block-item" onclick="window.app.goHome()"><span class="block-name">← К блокам склада</span></div>`; return; }
 let html = '<div class="sidebar-title">Блоки склада</div>';
 this.data.blocks.forEach(block => { const active = block.id === this.currentBlock ? 'active' : ''; html += `<div class="block-item ${active}" onclick="window.app.selectBlock('${block.id}')"><span class="block-name">${block.name}</span><span class="block-count">${block.operations.length}</span></div>`; });
-html += `<div style="margin-top:32px;padding-top:20px;border-top:1px solid #e2e8f0;text-align:center;"><img src="icons/qr-mobile.png" alt="QR мобильной версии" style="width:120px;height:120px;border-radius:8px;margin-bottom:8px;"><div style="font-size:11px;color:#94a3b8;font-weight:500;line-height:1.4;">📱 Мобильная версия<br>в разработке</div></div>`;
+html += `<div style="margin-top:32px;padding-top:20px;border-top:1px solid #e2e8f0;text-align:center;"><img src="icons/qr-mobile.png" alt="QR мобильной версии" onerror="this.onerror=null;this.src='https://q4project.github.io/Sklad_concole/icons/qr-mobile.png';" style="width:120px;height:120px;border-radius:8px;margin-bottom:8px;"><div style="font-size:11px;color:#94a3b8;font-weight:500;line-height:1.4;">📱 Мобильная версия<br>в разработке</div></div>`;
 sidebar.innerHTML = html;
 }
 renderContent() {
