@@ -35,7 +35,7 @@ class App {
 
     async init() {
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js').catch(() => {});
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
         this.data = await this.loadData();
         const session = Storage.getSession();
