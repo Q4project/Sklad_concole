@@ -269,7 +269,8 @@ class App {
         const warehouseText = warehouse ? this.getItemLabel(warehouse, this.getDictionary('warehouses')) : 'Не назначен';
         app.innerHTML = `
         <header class="header">
-            <div class="logo" onclick="window.app.goHome()">💣SKLAD</div>
+            <button class="burger-btn" onclick="window.app.toggleSidebar()">☰</button>
+<div class="logo" onclick="window.app.goHome()">💣SKLAD</div>
             <div class="header-actions">
                 ${showDocs ? `<button class="header-btn" id="btn-docs" onclick="window.app.showDocuments()">📋 Документы</button>` : ''}
                 ${showRegisters ? `<button class="header-btn" id="btn-reg" onclick="window.app.showRegisters()">📊 Регистры</button>` : ''}
@@ -292,10 +293,13 @@ class App {
             </div>
         </header>
         <div class="layout"><aside class="sidebar" id="sidebar"></aside><main class="content" id="content"></main></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="window.app.closeSidebar()"></div>
         <div class="workbook-tabs" id="workbookTabs"></div>`;
     }
     goHome() { this.currentView = 'blocks'; this.render(); }
-    selectBlock(blockId) { this.currentBlock = blockId; this.currentView = 'operations'; this.render(); }
+    selectBlock(blockId) { this.closeSidebar(); this.currentBlock = blockId; this.currentView = 'operations'; this.render(); }
+toggleSidebar() { const s = document.getElementById('sidebar'); const o = document.getElementById('sidebarOverlay'); if (s) s.classList.toggle('open'); if (o) o.classList.toggle('open'); }
+closeSidebar() { const s = document.getElementById('sidebar'); const o = document.getElementById('sidebarOverlay'); if (s) s.classList.remove('open'); if (o) o.classList.remove('open'); }
     showOperation(blockId, opId) { if (this.hasPermission('operations_create')) this.openTab(blockId, opId); }
     showHelp(blockId, opId, event) { if (event) event.stopPropagation(); const op = this.getOperation(blockId, opId); const content = op.help ? `<div class="help-content">${op.help}</div>` : `<div class="help-content help-empty">Справка не заполнена.</div>`; this.showModal(`❓ ${op.name}`, content, null, null, true); }
     showDocuments() { this.currentView = 'documents'; this.docsFilters.type = ''; this.render(); }
