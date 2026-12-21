@@ -1,6 +1,7 @@
 window.SKLAD = window.SKLAD || {};
 const SKLAD = window.SKLAD;
 SKLAD.CONSTANTS = {};
+
 SKLAD.CONSTANTS.OBJECT_TYPES_DEFAULT = [
     { code: 'courier', name: 'Курьер', prefix: '#K#', dictId: 'couriers' },
     { code: 'cargo', name: 'Груз', prefix: '#GM#', dictId: 'cargos' },
@@ -10,13 +11,13 @@ SKLAD.CONSTANTS.OBJECT_TYPES_DEFAULT = [
     { code: 'client', name: 'Клиент', prefix: '#CL#', dictId: 'clients' }
 ];
 
-export const MAX_TABS = 5;
-export const DRAFT_LIFETIME_DAYS = 7;
-export const UNKNOWN_CLIENT_ID = 'client_unknown';
-export const UNKNOWN_OFFICE_ID = 'office_unknown';
-export const UPLOAD_LIMIT = 1000;
+SKLAD.CONSTANTS.MAX_TABS = 5;
+SKLAD.CONSTANTS.DRAFT_LIFETIME_DAYS = 7;
+SKLAD.CONSTANTS.UNKNOWN_CLIENT_ID = 'client_unknown';
+SKLAD.CONSTANTS.UNKNOWN_OFFICE_ID = 'office_unknown';
+SKLAD.CONSTANTS.UPLOAD_LIMIT = 1000;
 
-export const DEFAULT_USER_PERMISSIONS = {
+SKLAD.CONSTANTS.DEFAULT_USER_PERMISSIONS = {
     blocks_view: true, operations_view: true, operations_create: true,
     documents_view: true, documents_delete: false,
     dictionaries_view: true, dictionaries_edit: false,
@@ -24,7 +25,7 @@ export const DEFAULT_USER_PERMISSIONS = {
     settings_view: false, users_manage: false
 };
 
-export const PERMISSION_LABELS = {
+SKLAD.CONSTANTS.PERMISSION_LABELS = {
     blocks_view: '📦 Видеть блоки склада',
     operations_view: '📋 Видеть операции',
     operations_create: '➕ Создавать документы',
@@ -37,7 +38,7 @@ export const PERMISSION_LABELS = {
     users_manage: '👥 Управлять пользователями'
 };
 
-export const DEFAULT_DATA = {
+SKLAD.CONSTANTS.DEFAULT_DATA = {
     users: [],
     blocks: [
         { id: 'main', name: 'Основной склад', operations: [
@@ -66,7 +67,7 @@ export const DEFAULT_DATA = {
         { id: 'objects', name: 'Объекты', icon: '📦', fields: [
             {name: 'Код', type: 'text'}, {name: 'Наименование', type: 'text'}, {name: 'Префикс', type: 'text'},
             {name: 'Связанный справочник', type: 'dictionary', refDictId: 'self'}
-        ], items: OBJECT_TYPES_DEFAULT.map(t => ({ id: 'obj_' + t.code, values: { 'Код': t.code, 'Наименование': t.name, 'Префикс': t.prefix, 'Связанный справочник': t.dictId } }))},
+        ], items: SKLAD.CONSTANTS.OBJECT_TYPES_DEFAULT.map(t => ({ id: 'obj_' + t.code, values: { 'Код': t.code, 'Наименование': t.name, 'Префикс': t.prefix, 'Связанный справочник': t.dictId } }))},
         { id: 'docTypes', name: 'Типы документов', icon: '📄', fields: [
             {name: 'Код', type: 'text'}, {name: 'Наименование', type: 'text'}, {name: 'Префикс', type: 'text'}
         ], items: [
@@ -89,7 +90,7 @@ export const DEFAULT_DATA = {
         { id: 'couriers', name: 'Курьеры', icon: '🚴', fields: [{name: 'Код', type: 'text'}, {name: 'ФИО', type: 'text'}, {name: 'Телефон', type: 'text'}], items: [] },
         { id: 'users', name: 'Пользователи', icon: '👤', fields: [{name: 'Код', type: 'text'}, {name: 'ФИО', type: 'text'}, {name: 'Должность', type: 'text'}], items: [] },
         { id: 'clients', name: 'Клиенты', icon: '🏛️', fields: [{name: 'Код', type: 'text'}, {name: 'Наименование', type: 'text'}], items: [
-            { id: UNKNOWN_CLIENT_ID, values: { 'Код': 'UNKNOWN', 'Наименование': 'Неизвестный клиент' } }
+            { id: 'client_unknown', values: { 'Код': 'UNKNOWN', 'Наименование': 'Неизвестный клиент' } }
         ]}
     ],
     documents: [],
@@ -97,3 +98,6 @@ export const DEFAULT_DATA = {
     tabs: [],
     activeTabId: null
 };
+
+// Совместимость: константы доступны и коротко (OBJECT_TYPES_DEFAULT, MAX_TABS и т.д.)
+Object.assign(window, SKLAD.CONSTANTS);
