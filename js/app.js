@@ -327,12 +327,27 @@ closeSidebar() { const s = document.getElementById('sidebar'); const o = documen
         this.renderMain(); this.updateHeaderButtons(); this.renderSidebar(); this.renderContent(); this.renderWorkbookTabs();
     }
     renderSidebar() {
-        const sidebar = document.getElementById('sidebar');
-        if (['settings','documents','dictionaries','registers'].includes(this.currentView)) { sidebar.innerHTML = `<div class="sidebar-title">Навигация</div><div class="block-item" onclick="window.app.goHome()"><span class="block-name">← К блокам склада</span></div>`; return; }
-        let html = '<div class="sidebar-title">Блоки склада</div>';
-        this.data.blocks.forEach(block => { const active = block.id === this.currentBlock ? 'active' : ''; html += `<div class="block-item ${active}" onclick="window.app.selectBlock('${block.id}')"><span class="block-name">${block.name}</span><span class="block-count">${block.operations.length}</span></div>`; });
-        sidebar.innerHTML = html;
+    const sidebar = document.getElementById('sidebar');
+    if (['settings','documents','dictionaries','registers'].includes(this.currentView)) { 
+        sidebar.innerHTML = `<div class="sidebar-title">Навигация</div><div class="block-item" onclick="window.app.goHome()"><span class="block-name">← К блокам склада</span></div>`; 
+        return; 
     }
+    let html = '<div class="sidebar-title">Блоки склада</div>';
+    this.data.blocks.forEach(block => { 
+        const active = block.id === this.currentBlock ? 'active' : ''; 
+        html += `<div class="block-item ${active}" onclick="window.app.selectBlock('${block.id}')"><span class="block-name">${block.name}</span><span class="block-count">${block.operations.length}</span></div>`; 
+    });
+    
+    // Добавляем QR-код мобильной версии внизу
+    html += `
+    <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: center;">
+        <img src="/Sklad_concole/icons/qr-mobile.png" alt="QR-код мобильной версии" style="width: 120px; height: 120px; border-radius: 8px; margin-bottom: 8px;">
+        <div style="font-size: 11px; color: #94a3b8; font-weight: 500;">📱 Мобильная версия<br>в разработке</div>
+    </div>
+    `;
+    
+    sidebar.innerHTML = html;
+}
     renderContent() {
         const content = document.getElementById('content');
         if (this.currentView === 'blocks') content.innerHTML = `<h1 class="page-title">Добро пожаловать, ${this.currentUser.name}!</h1><p class="page-subtitle">Выберите блок склада слева</p><div class="empty-state"><div class="empty-state-icon">📦</div><p>Выберите блок склада в меню слева</p></div>`;
