@@ -1,12 +1,13 @@
 const CACHE_NAME = 'sklad-v1';
 const ASSETS = [
-    '/',
-    '/index.html',
-    '/style.css',
-    '/manifest.json',
-    '/js/app.js',
-    '/js/constants.js',
-    '/js/storage.js'
+    '/Sklad_concole/',
+    '/Sklad_concole/index.html',
+    '/Sklad_concole/style.css',
+    '/Sklad_concole/manifest.json',
+    '/Sklad_concole/js/app.js',
+    '/Sklad_concole/js/constants.js',
+    '/Sklad_concole/js/storage.js',
+    '/Sklad_concole/icons/icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
