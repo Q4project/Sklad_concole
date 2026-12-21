@@ -1,10 +1,15 @@
 {
+  "id": "com.sklad.mobile",
   "name": "SKLAD Управление",
   "short_name": "SKLAD",
+  "description": "Система управления складом: приёмка, перемещение, выдача грузов со штрихкодированием.",
   "start_url": "/Sklad_concole/index.html",
+  "scope": "/Sklad_concole/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#f5f7fa",
   "theme_color": "#475569",
+  "lang": "ru",
   "icons": [
     {
       "src": "/Sklad_concole/icons/icon-512.png",
