@@ -3,10 +3,22 @@ const { DEFAULT_DATA, DEFAULT_USER_PERMISSIONS, OBJECT_TYPES_DEFAULT, MAX_TABS, 
 const Storage = window.SKLAD.Storage;
 
 async function hashPassword(password) {
-    const encoder = new TextEncoder();
-    const data = encoder.encode(password);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    if (window.crypto && window.crypto.subtle) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(password);
+        const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    // fallback для file:// (crypto.subtle недоступен) — детерминированный хеш
+    let h1 = 0x811c9dc5, h2 = 0x01000193, h3 = 0x811c9dc5, h4 = 0x01000193;
+    for (let i = 0; i < password.length; i++) {
+        const c = password.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+        h2 = Math.imul(h2 + c, 2246822519) >>> 0;
+        h3 = Math.imul(h3 ^ (c + i), 2654435761) >>> 0;
+        h4 = Math.imul(h4 + (c * 31), 40503) >>> 0;
+    }
+    return [h1, h2, h3, h4].map(h => h.toString(16).padStart(8, '0')).join('');
 }
 
 class App {
