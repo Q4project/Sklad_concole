@@ -1,4 +1,7 @@
-export const OBJECT_TYPES_DEFAULT = [
+window.SKLAD = window.SKLAD || {};
+const SKLAD = window.SKLAD;
+SKLAD.CONSTANTS = {};
+SKLAD.CONSTANTS.OBJECT_TYPES_DEFAULT = [
     { code: 'courier', name: 'Курьер', prefix: '#K#', dictId: 'couriers' },
     { code: 'cargo', name: 'Груз', prefix: '#GM#', dictId: 'cargos' },
     { code: 'office', name: 'Офис', prefix: '#OFS#', dictId: 'offices' },
